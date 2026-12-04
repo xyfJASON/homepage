@@ -1,4 +1,5 @@
 :root {
+  color-scheme: light;
   --bg: #fbfcfe;
   --surface: #ffffff;
   --ink: #07172f;
@@ -113,6 +114,50 @@ img {
 
 .nav-links a:hover {
   color: var(--accent);
+}
+
+.theme-toggle {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.theme-toggle:hover {
+  color: var(--accent);
+}
+
+.theme-toggle:focus-visible {
+  outline: 3px solid rgba(20, 87, 182, 0.28);
+  outline-offset: 2px;
+}
+
+.theme-toggle svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.75;
+}
+
+.theme-toggle .icon-sun {
+  display: none;
+}
+
+:root[data-theme="dark"] .theme-toggle .icon-moon {
+  display: none;
+}
+
+:root[data-theme="dark"] .theme-toggle .icon-sun {
+  display: block;
 }
 
 .section {
@@ -318,6 +363,23 @@ img {
 
 .compact-list-small time {
   color: var(--accent);
+}
+
+.misc-group {
+  scroll-margin-top: 76px;
+}
+
+.misc-group + .misc-group {
+  margin-top: 24px;
+}
+
+.misc-subtitle {
+  margin: 0 0 10px;
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: clamp(0.96rem, 1.1vw, 1.06rem);
+  font-weight: 600;
+  line-height: 1.2;
 }
 
 .publication-list {
@@ -698,4 +760,60 @@ img {
   .footer-inner p + p::before {
     display: none;
   }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0b1220;
+  --surface: #111c30;
+  --ink: #f1f5f9;
+  --text: #cbd5e1;
+  --muted: #94a3b8;
+  --line: #1e293b;
+  --line-strong: #334155;
+  --accent: #60a5fa;
+  --accent-dark: #93c5fd;
+  --accent-soft: rgba(96, 165, 250, 0.2);
+  --shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
+}
+
+:root[data-theme="dark"] body {
+  background:
+    radial-gradient(circle at 75% 8%, rgba(96, 165, 250, 0.1), transparent 34%),
+    linear-gradient(180deg, #0f172a 0%, var(--bg) 100%);
+}
+
+:root[data-theme="dark"] a:focus-visible,
+:root[data-theme="dark"] .publication-detail-trigger:focus-visible,
+:root[data-theme="dark"] .theme-toggle:focus-visible {
+  outline-color: rgba(96, 165, 250, 0.45);
+}
+
+:root[data-theme="dark"] .site-header {
+  background: rgba(11, 18, 32, 0.88);
+}
+
+:root[data-theme="dark"] .role {
+  color: #93c5fd;
+}
+
+:root[data-theme="dark"] .authors {
+  color: #a9b8ce;
+}
+
+:root[data-theme="dark"] .venue {
+  color: #94a3b8;
+}
+
+:root[data-theme="dark"] .publication-image {
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.35);
+}
+
+:root[data-theme="dark"] .publication-image:hover {
+  border-color: rgba(96, 165, 250, 0.55);
+}
+
+:root[data-theme="dark"] .school-mark {
+  border-color: rgba(96, 165, 250, 0.35);
+  background: #eef2f7;
 }
