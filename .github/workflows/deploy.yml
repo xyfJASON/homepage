@@ -1,0 +1,60 @@
+name: Deploy Homepage to GitHub Pages
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Compile HKU Probability Notes (XeLaTeX)
+        uses: xu-cheng/latex-action@v3
+        with:
+          root_file: main.tex
+          working_directory: assets/note/hku-prob/latex
+          compiler: latexmk
+          args: -xelatex -file-line-error -halt-on-error -interaction=nonstopmode
+
+      - name: Move compiled PDF and clean build artifacts
+        run: |
+          mv assets/note/hku-prob/latex/main.pdf assets/note/hku-prob/main.pdf
+          rm -f assets/note/hku-prob/latex/*.aux \
+                assets/note/hku-prob/latex/*.fdb_latexmk \
+                assets/note/hku-prob/latex/*.fls \
+                assets/note/hku-prob/latex/*.log \
+                assets/note/hku-prob/latex/*.out \
+                assets/note/hku-prob/latex/*.toc \
+                assets/note/hku-prob/latex/*.xdv
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "."
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

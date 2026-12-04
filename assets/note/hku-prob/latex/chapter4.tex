@@ -1,0 +1,436 @@
+\section{期望与估计简介}
+
+\subsection{随机变量的期望}
+
+期望与标准差是概括随机变量分布特征的核心数字特征。样本均值 $\mu_s = \frac{1}{N}\sum_{i=1}^N x_i$ 最小化平方误差 $\sum_{i=1}^N (z - x_i)^2$，样本标准差为 $\sigma_s = \bigl[\frac{1}{N}\sum_{i=1}^N (x_i - \mu_s)^2\bigr]^{1/2}$。
+
+\begin{definition}[期望与随机变量函数的期望]\;
+\begin{itemize}
+    \item 离散型：$\E[X] = \sum_i x_i P_X(x_i)$；$\E[g(X)] = \sum_i g(x_i) P_X(x_i)$。
+    \item 连续型：$\E[X] = \int_{-\infty}^{\infty} x f_X(x)\,\mathrm{d}x$；$\E[g(X)] = \int_{-\infty}^{\infty} g(x) f_X(x)\,\mathrm{d}x$。
+    \item 二维函数 $Z = g(X, Y)$：$\E[Z] = \iint_{-\infty}^{\infty} g(x, y) f_{XY}(x, y)\,\mathrm{d}x\,\mathrm{d}y$。
+\end{itemize}
+若积分或级数发散，则期望不存在。例如标准柯西分布 $f_X(x) = \frac{1}{\pi(x^2+1)}$ 的二阶矩为 $\E[X^2] = \int_{-\infty}^{\infty} \frac{x^2}{\pi(x^2+1)}\,\mathrm{d}x = \infty$，不存在有限方差。
+\end{definition}
+
+\begin{property}[期望的线性性]
+无论随机变量是否独立，均有：
+\[
+    \E\!\left[\sum_{i=1}^{N} X_i\right] = \sum_{i=1}^{N} \E[X_i], \qquad
+    \E\!\left[\sum_{i=1}^{N} g_i(X)\right] = \sum_{i=1}^{N} \E[g_i(X)].
+\]
+\end{property}
+
+\begin{example}[高斯分布的均值与方差]
+对 $X \sim \mathcal{N}(\mu, \sigma^2)$，作标准化代换 $z = (x - \mu)/\sigma$（$\mathrm{d}x = \sigma\,\mathrm{d}z$）：
+\[
+    \E[X] = \frac{\sigma}{\sqrt{2\pi}} \underbrace{\int_{-\infty}^{\infty} z e^{-z^2/2}\,\mathrm{d}z}_{=\,0\text{（奇函数）}}
+    + \mu \underbrace{\frac{1}{\sqrt{2\pi}} \int_{-\infty}^{\infty} e^{-z^2/2}\,\mathrm{d}z}_{=\,1} = \mu,
+\]
+\[
+    \E[(X - \mu)^2] = \sigma^2 \underbrace{\frac{1}{\sqrt{2\pi}} \int_{-\infty}^{\infty} z^2 e^{-z^2/2}\,\mathrm{d}z}_{=\,1\text{（分部积分）}} = \sigma^2.
+\]
+同理通过分部积分可得标准高斯四阶矩 $\E[Z^4] = 3$。
+\end{example}
+
+\begin{example}[泊松分布的均值]
+对 $X \sim \mathrm{Poisson}(a)$（$a > 0$）：
+\[
+    \E[X] = \sum_{k=0}^{\infty} k \frac{e^{-a} a^k}{k!} = \sum_{k=1}^{\infty} \frac{e^{-a} a^k}{(k-1)!} = a \sum_{i=0}^{\infty} \frac{e^{-a} a^i}{i!} = a.
+\]
+\end{example}
+
+\begin{example}
+设 $X \sim \mathcal{N}(a, \sigma^2),\, Y \sim \mathcal{N}(b, \sigma^2)$ 独立，求 $\E[X^2 Y^2]$。利用联合密度可分解性：
+\begin{align*}
+    \E[X^2 Y^2] &= \left(\frac{1}{\sqrt{2\pi}\sigma}\int_{-\infty}^{\infty} x^2 e^{-(x-a)^2/(2\sigma^2)}\,\mathrm{d}x\right)
+    \left(\frac{1}{\sqrt{2\pi}\sigma}\int_{-\infty}^{\infty} y^2 e^{-(y-b)^2/(2\sigma^2)}\,\mathrm{d}y\right)\\
+    &= (\sigma^2 + a^2)(\sigma^2 + b^2).
+\end{align*}
+\end{example}
+
+\begin{example}[卡方随机变量的一、二阶矩]
+设 $X_1, \ldots, X_n \overset{\text{i.i.d.}}{\sim} \mathcal{N}(0, 1)$，$Z = \sum_{i=1}^n X_i^2$，则
+\begin{gather*}
+    \E[Z] = \sum_{i=1}^n \E[X_i^2] = n \\
+    \E[Z^2] = \E\!\left[\left(\sum_{i=1}^{n} X_i^2\right)^2\right]
+    = \sum_{i=1}^{n} \E[X_i^4] + \sum_{i=1}^{n}\sum_{\substack{j=1 \\ j \ne i}}^{n} \E[X_i^2]\E[X_j^2]
+    = 3n + n(n - 1) = n^2 + 2n.
+\end{gather*}
+\end{example}
+
+\subsection{条件期望}
+
+\begin{definition}[条件期望]
+给定事件 $B$ 或另一随机变量取值 $X = x$：
+\[
+    \E[X \vert B] = \int_{-\infty}^{\infty} x f_{X \vert B}(x \vert B)\,\mathrm{d}x, \qquad
+    \E[Y \vert X = x] = \int_{-\infty}^{\infty} y f_{Y \vert X}(y \vert x)\,\mathrm{d}y.
+\]
+（离散情形将积分替换为求和。）
+\end{definition}
+
+\begin{example}[截断条件期望]
+对 $B = \{X > a\}$，条件分布函数为
+\[
+F_{X \vert B}(x \vert X > a)=\frac{P(X\leq x,X>a)}{P(X>a)}=\begin{cases}0,&x\leq a\\ \dfrac{F_X(x) - F_X(a)}{1 - F_X(a)},&x>a \end{cases}
+\]
+求导得条件密度
+\[
+f_{X \vert B}(x \vert X > a) =\begin{cases}0,&x\leq a\\ \dfrac{f_X(x)}{1 - F_X(a)},&x>a\end{cases}
+\]
+故
+\[
+    \E[X \vert X > a] = \frac{\int_a^\infty x f_X(x)\,\mathrm{d}x}{1 - F_X(a)} = \frac{\int_a^\infty x f_X(x)\,\mathrm{d}x}{\int_a^\infty f_X(x)\,\mathrm{d}x}.
+\]
+\end{example}
+
+\begin{theorem}[全期望公式]
+$\E[Y \vert X]$ 是关于 $X$ 的随机变量，由 $f_{XY}(x, y) = f_{Y \vert X}(y \vert x) f_X(x)$ 可得：
+\[
+    \E[Y] = \int_{-\infty}^{\infty} y \left(\int_{-\infty}^{\infty} f_{XY}(x, y)\,\mathrm{d}x\right)\mathrm{d}y
+    = \int_{-\infty}^{\infty} \left(\int_{-\infty}^{\infty} y f_{Y \vert X}(y \vert x)\,\mathrm{d}y\right) f_X(x)\,\mathrm{d}x
+    = \E_X\bigl[\E_Y[Y \vert X]\bigr].
+\]
+推广到多变量：$\E[Z] = \E_{X,Y}\bigl[\E_Z[Z \vert X, Y]\bigr]$，以及 $\E[Z \vert X] = \E_Y\bigl[\E_Z[Z \vert X, Y] \vert X\bigr]$。
+\end{theorem}
+
+\begin{example}[二维高斯分布的条件期望]
+对零均值二维联合高斯分布，第二章已证 $f_{Y \vert X}(y \vert x) = \mathcal{N}\bigl(\rho x, \sigma^2(1-\rho^2)\bigr)$，故 $\E[Y \vert X = x] = \rho x$。可见相关系数 $\rho$ 度量了通过观测 $X$ 预测 $Y$ 的能力（$\rho = 1$ 时可精确预测，$\rho = 0$ 时观测 $X$ 无助于预测 $Y$）。
+\end{example}
+
+\begin{example}[独立泊松之和的条件期望]
+设 $X_1 \sim \mathrm{Poisson}(\theta_1),\, X_2 \sim \mathrm{Poisson}(\theta_2)$ 独立，且已知 $X_1 + X_2 \sim \mathrm{Poisson}(\theta_1 + \theta_2)$。先求条件 PMF：
+\begin{align*}
+    P[X_1 = x_1 \vert X_1 + X_2 = y]
+    &= \frac{P[X_1 = x_1] P[X_2 = y - x_1]}{P[X_1 + X_2 = y]} \\
+    &= \frac{(e^{-\theta_1}\theta_1^{x_1}/x_1!)(e^{-\theta_2}\theta_2^{y-x_1}/(y-x_1)!)}{e^{-(\theta_1+\theta_2)}(\theta_1+\theta_2)^y/y!} \\
+    &= C_{x_1}^y \theta_1^{x_1}\theta_2^{y-x_1}(\theta_1 + \theta_2)^{-y}.
+\end{align*}
+对 $x_1$ 求期望并令 $\tilde{x}_1 = x_1 - 1$：
+\begin{align*}
+    \E[X_1 \vert X_1 + X_2 = y]
+    &= y\theta_1 (\theta_1 + \theta_2)^{-y} \sum_{\tilde{x}_1 = 0}^{y-1} C_{\tilde{x}_1}^{y-1} \theta_1^{\tilde{x}_1} \theta_2^{y-1-\tilde{x}_1}\\
+    &= y\theta_1 (\theta_1 + \theta_2)^{-y} (\theta_1 + \theta_2)^{y-1}
+    = y\frac{\theta_1}{\theta_1 + \theta_2}.
+\end{align*}
+\end{example}
+
+\begin{example}[多项分布的条件期望]
+设 $(X_1, X_2, X_3) \sim \mathrm{Multinomial}(n; p_1, p_2, p_3)$（$p_1+p_2+p_3=1$）。由 $X_1+X_2=y \iff X_3 = n - y$ 得
+\begin{align*}
+    P[X_1 = x_1 \vert X_1 + X_2 = y]
+    &= \frac{P[X_1 = x_1, X_2 = y - x_1, X_3 = n - y]}{P[X_3 = n - y]}\\[3pt]
+    &= \frac{\dfrac{n!}{x_1!(y-x_1)!(n-y)!} p_1^{x_1} p_2^{y-x_1} p_3^{n-y}}{\dfrac{n!}{(n-y)!y!} p_3^{n-y} (1 - p_3)^y}\\[3pt]
+    &= C_{x_1}^y p_1^{x_1} p_2^{y-x_1} (p_1 + p_2)^{-y},
+\end{align*}
+与上例形式完全相同，故 $\E[X_1 \vert X_1 + X_2 = y] = y\dfrac{p_1}{p_1 + p_2}$。
+\end{example}
+
+\subsection{矩、协方差与联合高斯分布}
+
+\begin{definition}[原点矩与中心矩]
+$r$ 阶原点矩与中心矩分别定义为
+\[
+\xi_r \triangleq \E[X^r],\qquad m_r \triangleq \E[(X - \mu)^r].
+\]
+特别地，$\xi_0 = m_0 = 1$，$\xi_1 = \mu$，$m_1 = 0$，且
+\[
+    m_2 = \sigma^2 = \E[(X - \mu)^2] = \E[X^2] - 2\mu\E[X] + \mu^2 = \E[X^2] - \mu^2.
+\]
+一般地，展开 $(X - \mu)^r$ 得
+\[
+m_r = \E[(X-\mu)^r]=\E\biggl[\sum_{i=0}^rC^r_i(-1)^i\mu_i X^{r-i}\biggr]=\sum_{i=0}^r C_i^r (-1)^i \mu^i \xi_{r-i}.
+\]
+\end{definition}
+
+\begin{example}[二项分布的方差]
+对 $X \sim \mathrm{Binomial}(n, p)$，有 $\mu = \xi_1 = np$，$\xi_2 = \sum_{k=0}^n k^2 C_k^n p^k q^{n-k} = p^2 n(n-1) + np = n^2 p^2 + npq$，因此 $\sigma^2 = \xi_2 - \mu^2 = npq$。
+\end{example}
+
+\begin{example}[最大熵原理]
+在未知 $f_X(x)$ 但已知部分矩约束时，最大化微分熵 $H[X] = -\int p(x)\ln p(x)\,\mathrm{d}x$ 来构造无信息先验分布：
+\begin{itemize}
+    \item 若已知 $x \ge 0$、归一性 $\int_0^\infty p(x)\,\mathrm{d}x = 1$ 及均值 $\int_0^\infty x p(x)\,\mathrm{d}x = \mu$，构造拉格朗日函数：
+    \[
+        \mathcal{L} = -\int_{0}^{\infty} p(x)\ln p(x)\,\mathrm{d}x - \lambda_1 \int_{0}^{\infty} p(x)\,\mathrm{d}x - \lambda_2 \int_{0}^{\infty} x p(x)\,\mathrm{d}x.
+    \]
+    对 $p(x)$ 求导置零得 $-\ln p(x) - 1 - \lambda_1 - \lambda_2 x = 0 \implies p(x) = e^{-(1+\lambda_1+\lambda_2 x)}$。代回两个约束解得 $e^{-(1+\lambda_1)} = \lambda_2 = 1/\mu$，即指数分布 $p(x) = \mu^{-1} e^{-x/\mu} u(x)$。
+    \item 若已知实数轴上的均值 $\mu$ 与方差 $\sigma^2$，同理可得最大熵分布为高斯分布 $\mathcal{N}(\mu, \sigma^2)$。
+\end{itemize}
+\end{example}
+
+\begin{definition}[联合矩、协方差与相关系数]
+$ij$ 阶联合矩和联合中心矩为
+\[
+\xi_{ij} \triangleq \E[X^i Y^j],\qquad m_{ij} \triangleq \E[(X-\mu_X)^i (Y-\mu_Y)^j].
+\]
+其中：
+\begin{itemize}
+    \item 相关性（correlation）：$\xi_{11} = \E[XY]$；
+    \item 协方差（covariance）：$\mathrm{Cov}[X, Y] \triangleq m_{11} = \E[(X-\mu_X)(Y-\mu_Y)] = \E[XY] - \mu_X\mu_Y$；
+    \item 相关系数：$\rho = \dfrac{\mathrm{Cov}[X, Y]}{\sigma_X \sigma_Y} = \dfrac{m_{11}}{\sqrt{m_{20} m_{02}}} \in [-1, 1]$。
+\end{itemize}
+\end{definition}
+
+\begin{property}[不相关与独立性]\;
+\begin{itemize}
+    \item 若 $\rho = 0$，称 $X, Y$ 不相关；若 $|\rho| = 1$，则 $X$ 与 $Y$ 呈线性关系。
+    \item 若 $X,Y$ 不相关，则 $\sigma_{X+Y}^2 = \sigma_X^2 + \sigma_Y^2 + 2\mathrm{Cov}[X, Y] = \sigma_X^2 + \sigma_Y^2$。
+    \item 若 $X, Y$ 独立，则 $f_{XY}(x, y) = f_X(x) f_Y(y) \implies \E[XY] = \E[X]\E[Y] \implies \mathrm{Cov}[X, Y] = 0$（独立必不相关）；但反之不成立。
+\end{itemize}
+\end{property}
+
+\begin{example}[不相关不能推出独立]
+考虑支撑在 $(-1,1), (0,0), (1,1)$ 各取概率 $1/3$ 的离散分布，有 $\mathrm{Cov}[X, Y] = 0$，但 $P_{XY}(0,1) = 0 \ne P_X(0)P_Y(1) = 2/9$，故不独立。
+\end{example}
+
+\begin{example}[线性最小均方误差预测]
+用线性函数 $Y_p = \alpha X + \beta$ 预测 $Y$，展开均方误差：
+\[
+    \epsilon^2 = \E[(Y - Y_p)^2] = \E[Y^2] - 2\alpha\E[XY] - 2\beta\E[Y] + 2\alpha\beta\E[X] + \alpha^2\E[X^2] + \beta^2.
+\]
+对 $\alpha, \beta$ 求偏导置零联立求解，得最优系数：
+\[
+    \alpha_0 = \frac{\rho \sigma_Y}{\sigma_X}, \qquad
+    \beta_0 = \mu_Y - \frac{\rho \sigma_Y}{\sigma_X} \mu_X.
+\]
+\end{example}
+
+\clearpage
+\textbf{二维联合高斯分布的性质}
+
+一般二维联合高斯 pdf 为
+\[
+    f_{XY}(x, y) = \frac{1}{2\pi \sigma_X \sigma_Y \sqrt{1 - \rho^2}} \exp\!\left[\frac{-1}{2(1-\rho^2)}\left\{\left(\frac{x-\mu_X}{\sigma_X}\right)^2 \!\!- 2\rho\frac{(x-\mu_X)(y-\mu_Y)}{\sigma_X\sigma_Y} + \left(\frac{y-\mu_Y}{\sigma_Y}\right)^2\right\}\right].
+\]
+\begin{itemize}
+    \item 对联合高斯随机变量，\textbf{不相关（$\rho = 0$）等价于相互独立}（此时 $f_{XY}(x, y) = f_X(x)f_Y(y)$）；
+    \item 边缘分布均为高斯分布\textbf{不能}推出联合分布为高斯分布（可通过对对称象限做微小正负微扰构造反例，边缘积分保持不变）；
+    \item 等密度轨迹是以 $(\mu_X, \mu_Y)$ 为中心的椭圆族，且边缘密度 $f_X(x), f_Y(y)$ 与 $\rho$ 无关。
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}{0.5\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{figs/ch4_joint_gaussian_counterexample.png}
+        % \caption{边缘高斯未必联合高斯的反例构造}
+    \end{minipage}\hfill
+    \begin{minipage}{0.47\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{figs/ch4_gaussian_contours.png}
+        % \caption{零均值二维联合高斯分布的等密度椭圆}
+    \end{minipage}
+\end{figure}
+
+\subsection{矩母函数（MGF）}
+
+\begin{definition}[矩母函数，Moment-Generating Function]
+对复变量 $t$，随机变量 $X$ 的矩母函数定义为（本质为 pdf 的双边拉普拉斯变换，符号相反）：
+\[
+    \Theta(t) = \E[e^{tX}] = \begin{dcases}
+    \int_{-\infty}^{\infty} e^{tx} f_X(x)\,\mathrm{d}x,&\text{连续情形},\\[8pt]
+    \sum_i e^{tx_i} P_X(x_i),&\text{离散情形}.
+    \end{dcases}
+\]
+\end{definition}
+
+将 $e^{tX}$ 展开为幂级数可得 $\Theta(t) = \sum_{n=0}^{\infty} \frac{t^n}{n!}\xi_n$，从而当 $\Theta(t)$ 在 $t=0$ 邻域存在时，各阶原点矩可直接由求导得到：
+\[
+    \xi_k = \left.\frac{\mathrm{d}^k \Theta(t)}{\mathrm{d}t^k}\right|_{t=0}.
+\]
+\begin{note}
+并非所有随机变量都存在 MGF（例如柯西分布矩不存在；对数正态分布虽各阶矩有限，但级数不收敛）。
+\end{note}
+
+\begin{example}[高斯分布的 MGF]
+对 $X \sim \mathcal{N}(\mu, \sigma^2)$，在指数中配方：
+\begin{align*}
+    \Theta(t) &= \frac{1}{\sqrt{2\pi\sigma^2}} \int_{-\infty}^{\infty} e^{tx} e^{-\frac{(x-\mu)^2}{2\sigma^2}}\,\mathrm{d}x\\
+    &= e^{\mu t + \sigma^2 t^2/2} \cdot \underbrace{\frac{1}{\sqrt{2\pi\sigma^2}} \int_{-\infty}^{\infty} e^{-\frac{(x - (\mu+\sigma^2 t))^2}{2\sigma^2}}\,\mathrm{d}x}_{=\,1}\\
+    &= \exp\!\left(\mu t + \frac{1}{2}\sigma^2 t^2\right).
+\end{align*}
+在 $t=0$ 处求导得 $\xi_1 = \mu$，$\xi_2 = \mu^2 + \sigma^2$。
+\end{example}
+
+\begin{example}[二项分布的 MGF]
+对 $X \sim \mathrm{Binomial}(n, p)$，由二项式定理得
+\[
+    \Theta(t) = \sum_{k=0}^{n} e^{tk} C_k^n p^k q^{n-k} = \sum_{k=0}^{n} C_k^n (pe^t)^k q^{n-k} = (p e^t + q)^n,
+\]
+求导得
+\begin{gather*}
+    \xi_1 = n(pe^t+q)^{n-1}pe^t\big|_{t=0} = np\\
+    \xi_2 = \bigl[npe^t(pe^t+q)^{n-1} + n(n-1)p^2e^{2t}(pe^t+q)^{n-2}\bigr]_{t=0} = npq + n^2 p^2
+\end{gather*}
+\end{example}
+
+推广至 $N$ 个随机变量，联合 MGF 定义为
+\[
+\Theta_{X_1 \cdots X_N}(t_1, \ldots, t_N) = \E\biggl[\exp\biggl(\sum_{i=1}^N t_i X_i\biggr)\biggr]
+\]
+混合矩可通过在原点处求混合偏导数获得：$\xi_{ln} = \left.\dfrac{\partial^{l+n} \Theta_{XY}(t_1, t_2)}{\partial t_1^l \partial t_2^n}\right|_{t_1=t_2=0}$。
+
+\subsection{概率不等式与界}
+
+\begin{theorem}[切比雪夫不等式，Chebyshev Inequality]
+设随机变量 $X$ 具有均值 $\mu_X$ 和有限方差 $\sigma^2$，则对任意 $\delta > 0$（或令 $\delta = k\sigma$）：
+\[
+    P[|X - \mu_X| \ge \delta] \le \frac{\sigma^2}{\delta^2}, \qquad
+    P[|X - \mu_X| \ge k\sigma] \le \frac{1}{k^2}.
+\]
+\end{theorem}
+\begin{proof}
+\begin{align*}
+    \sigma^2 &= \int_{-\infty}^{\infty} (x-\mu_X)^2 f_X(x)\,\mathrm{d}x 
+    \ge \int_{|x-\mu_X|\ge\delta} (x-\mu_X)^2 f_X(x)\,\mathrm{d}x \\
+    &\ge \delta^2 \int_{|x-\mu_X|\ge\delta} f_X(x)\,\mathrm{d}x 
+    = \delta^2 P[|X-\mu_X|\ge\delta]
+\end{align*}
+\end{proof}
+
+\begin{example}[样本均值的一致性]
+设 $X_1, \ldots, X_n$ 独立同分布，均值为 $\mu_X$、方差为 $\sigma^2$，样本均值 $\hat{\mu}_X = \frac{1}{n}\sum_{i=1}^n X_i$ 满足 $\E[\hat{\mu}_X] = \mu_X$、$\var[\hat{\mu}_X] = \frac{1}{n^2}\cdot n\sigma^2 = \sigma^2/n$。由切比雪夫不等式，
+\[
+    P[|\hat{\mu}_X - \mu_X| \ge \delta] \le \frac{\sigma^2}{n\delta^2} \xrightarrow{n \to \infty} 0,
+\]
+即 $\hat{\mu}_X$ 是一致估计量（consistent estimator）。
+\end{example}
+
+\begin{theorem}[马尔可夫不等式，Markov Inequality]
+对仅取非负值的随机变量 $X$ 及任意 $\delta > 0$，由
+\[
+\E[X] = \int_0^\infty x f_X(x)\,\mathrm{d}x \ge \delta \int_\delta^\infty f_X(x)\,\mathrm{d}x = \delta P[X \ge \delta]
+\]
+有
+\[
+    P[X \ge \delta] \le \frac{\E[X]}{\delta}.
+\]
+\end{theorem}
+
+\begin{theorem}[切尔诺夫界，Chernoff Bound]
+利用对任意实数 $t > 0$ 成立的 $u(x - a) \le e^{t(x - a)}$：
+\[
+    P[X \ge a] = \int_{-\infty}^{\infty} f_X(x) u(x-a)\,\mathrm{d}x \le \int_{-\infty}^{\infty} f_X(x) e^{t(x-a)}\,\mathrm{d}x = e^{-at} \Theta_X(t).
+\]
+对 $t > 0$ 最小化右端即得最紧的切尔诺夫界
+\[
+P[X \ge a] \le \inf_{t > 0}\, e^{-at} \Theta_X(t)
+\]
+离散非负情形同理，$P[X \ge k] \le \inf_{t>0} e^{-tk}\Theta_X(t)$。
+\end{theorem}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.3\linewidth]{figs/ch4_chernoff.png}
+    % \caption{切尔诺夫界推导中 $u(x-a) \le e^{t(x-a)}$（$t>0$）的几何示意}
+\end{figure}
+
+\begin{example}[高斯分布的切尔诺夫界]
+对 $X \sim \mathcal{N}(\mu, \sigma^2)$（$a > \mu$），代入 $\Theta_X(t) = e^{\mu t + \sigma^2 t^2/2}$ 得 $P[X \ge a] \le e^{-(a-\mu)t + \sigma^2 t^2/2}$。对 $t$ 求导置零得最优点 $t = (a-\mu)/\sigma^2 > 0$，回代得 $P[X \ge a] \le e^{-(a-\mu)^2/(2\sigma^2)}$；标准高斯情形即 $Q(x) \le e^{-x^2/2}$。
+\end{example}
+
+\begin{example}[泊松分布的切尔诺夫界]
+对 $X \sim \mathrm{Poisson}(a)$（$a > 0$），先求 MGF：
+\[
+    \Theta_X(t) = \sum_{k=0}^{\infty} e^{tk}\frac{e^{-a} a^k}{k!} = e^{-a} e^{e^t a} \sum_{k=0}^{\infty} \frac{e^{-e^t a}(e^t a)^k}{k!} = e^{a(e^t - 1)}.
+\]
+于是 $P[X \ge k] \le e^{-a} e^{a e^t - tk}$。令 $\frac{\mathrm{d}}{\mathrm{d}t}(a e^t - tk) = 0$ 得 $t = \ln(k/a)$（需满足 $k > a$ 以保证 $t > 0$），故 $P[X \ge k] \le e^{-a} e^{k - k\ln(k/a)}$（如 $a=2, k=5$ 时上界约为 $0.2057$）。
+\end{example}
+
+\clearpage
+\begin{theorem}[施瓦茨不等式，Schwarz Inequality]
+对实随机变量 $X$ 的任意实函数 $h, g$，令内积 $(h, g) = \E[h(X)g(X)]$，由于
+\[
+\norm{\lambda h + g}^2 = \lambda^2\norm{h}^2+2\lambda(h,g)+\norm{g}^2 \ge 0
+\]
+取 $\lambda = -(h, g)/\norm{h}^2$ 可得
+\[
+    \bigl|\E[h(X) g(X)]\bigr| \le \bigl(\E[h^2(X)]\bigr)^{1/2} \bigl(\E[g^2(X)]\bigr)^{1/2},
+\]
+等号成立当且仅当 $h(x) = c g(x)$。
+\end{theorem}
+
+\subsection{特征函数（CF）}
+
+\begin{definition}[特征函数 Characteristic Function]
+在 MGF 中令 $t = j\omega$，即得特征函数（与傅里叶变换仅差指数符号）：
+\[
+    \Phi_X(\omega) = \E[e^{j\omega X}] = \int_{-\infty}^{\infty} e^{j\omega x} f_X(x)\,\mathrm{d}x.
+\]
+\end{definition}
+
+由于 $|\Phi_X(\omega)| \le \int |e^{j\omega x}| f_X(x)\,\mathrm{d}x = 1$，特征函数对任意随机变量\textbf{恒存在}。若其在 $\omega = 0$ 处足够光滑（反例：柯西分布 $\Phi(\omega) = e^{-|\omega|}$ 在原点不可微），则
+\[
+    \xi_n = \frac{1}{j^n} \left.\frac{\mathrm{d}^n \Phi_X(\omega)}{\mathrm{d}\omega^n}\right|_{\omega=0}.
+\]
+
+\begin{property}[独立随机变量之和的特征函数]
+若 $X, Y$ 独立，$Z = X + Y$，将 $f_Z(z) = \int f_X(x) f_Y(z-x)\,\mathrm{d}x$ 代入特征函数并令 $\alpha = z - x$：
+\[
+    \Phi_Z(\omega) = \int_{-\infty}^{\infty} f_X(x)\left(\int_{-\infty}^{\infty} e^{j\omega(x+\alpha)} f_Y(\alpha)\,\mathrm{d}\alpha\right)\mathrm{d}x = \Phi_X(\omega)\Phi_Y(\omega).
+\]
+推广到 $n$ 个独立随机变量之和 $Z = \sum_{i=1}^n X_i$，有 $\Phi_Z(\omega) = \prod_{i=1}^n \Phi_{X_i}(\omega)$。
+\end{property}
+
+\begin{example}[$n$ 个 i.i.d. 标准高斯之和]
+在 MGF 中令 $t = j\omega$ 得 $\Phi_{X_i}(\omega) = e^{-\omega^2/2}$，故 $\Phi_Z(\omega) = \prod_{i=1}^n \Phi_{X_i}(\omega) = e^{-n\omega^2/2}$，逆变换即得 $Z = \sum_{i=1}^n X_i \sim \mathcal{N}(0, n)$。
+\end{example}
+
+\begin{example}[两个 i.i.d. 均匀随机变量之和]
+设 $X, Y \overset{\text{i.i.d.}}{\sim} U(-a/2, a/2)$，先求特征函数：
+\[
+    \Phi_X(\omega) = \Phi_Y(\omega) = \frac{1}{a} \int_{-a/2}^{a/2} e^{j\omega x}\,\mathrm{d}x = \frac{\sin(a\omega/2)}{a\omega/2} = \mathrm{sinc}\!\left(\frac{a\omega}{2}\right).
+\]
+于是 $\Phi_Z(\omega) = \mathrm{sinc}^2(a\omega/2)$，查傅里叶逆变换表得三角分布 $f_Z(z) = \frac{1}{a}\bigl(1 - \frac{|z|}{a}\bigr)\mathrm{rect}\bigl(\frac{z}{2a}\bigr)$。
+\end{example}
+
+\begin{example}[$Y = \sin\Theta$ 的各阶矩]
+设 $\Theta \sim U[0, 2\pi]$，其特征函数为零阶第一类贝塞尔函数：
+\[
+    \Phi_Y(\omega) = \E[e^{j\omega\sin\Theta}] = \frac{1}{2\pi}\int_{0}^{2\pi} e^{j\omega\sin\theta}\,\mathrm{d}\theta = J_0(\omega) = 1 - \left(\frac{\omega}{2}\right)^2 + \frac{1}{2!2!}\left(\frac{\omega}{2}\right)^4 - \cdots.
+\]
+由于展开式仅含偶次项，所有奇数阶矩均为 $0$；求导得 $\xi_2 = \frac{1}{j^2}\Phi_Y''(0) = \frac{1}{2}$，$\xi_4 = \frac{1}{j^4}\Phi_Y^{(4)}(0) = \frac{3}{8}$。
+\end{example}
+
+\begin{example}[$N$ 个 i.i.d. 二项随机变量之和]
+单个二项变量 $\Phi_{X_i}(\omega) = (p e^{j\omega} + q)^n$，故 $N$ 个独立之和满足 $\Phi_Z(\omega) = \prod_{i=1}^N \Phi_{X_i}(\omega) = (p e^{j\omega} + q)^{Nn}$，比直接做组合卷积更简洁地看出 $Z \sim \mathrm{Binomial}(Nn, p)$。
+\end{example}
+
+\textbf{联合特征函数}定义为
+\[
+\Phi_{X_1 \cdots X_N}(\omega_1, \ldots, \omega_N) = \E\biggl[\exp\biggl(j\sum_{i=1}^N \omega_i X_i\biggr)\biggr],
+\]
+其逆变换为
+\[
+    f_{X_1 \cdots X_N}(x_1, \ldots, x_N) = \frac{1}{(2\pi)^N} \int_{-\infty}^{\infty} \cdots \int_{-\infty}^{\infty} \Phi_{X_1 \cdots X_N}(\omega_1, \ldots, \omega_N) e^{-j\sum_{i=1}^N \omega_i x_i}\,\mathrm{d}\omega_1 \cdots \mathrm{d}\omega_N,
+\]
+二维混合矩满足 $\xi_{rk} = (-j)^{r+k} \left.\dfrac{\partial^{r+k} \Phi_{XY}(\omega_1, \omega_2)}{\partial \omega_1^r \partial \omega_2^k}\right|_{\omega_1=\omega_2=0}$。
+
+\subsection{中心极限定理（CLT）}
+
+\begin{theorem}[中心极限定理 Central Limit Theorem]
+设 $X_1, \ldots, X_n$ 相互独立，均值为 $0$，方差为 $\sigma_k^2$，记 $s_n^2 = \sum_{k=1}^n \sigma_k^2$。若对任意 $\epsilon > 0$ 当 $n$ 充分大时满足 $\sigma_k < \epsilon s_n$（无单一变量占主导），则归一化随机变量 $Z_n = \frac{1}{s_n}\sum_{k=1}^n X_k$ 的分布函数收敛到标准正态分布函数：
+\[
+    \lim_{n \to \infty} F_{Z_n}(z) = \frac{1}{2} + \mathrm{erf}(z).
+\]
+常见特例：若 $X_1, \ldots, X_n$ i.i.d. 且均值为 $\mu$、方差为 $\sigma^2$，则 $Z_n = \frac{\sum_{i=1}^n X_i - n\mu}{\sqrt{n}\sigma}$ 依分布收敛于 $\mathcal{N}(0, 1)$。
+\end{theorem}
+
+\begin{remark}
+中心极限定理保证的是\textbf{分布函数（CDF）}在中心区域附近收敛于高斯分布（尾部近似不一定准确），而\textbf{不是密度函数（pdf）}的收敛——例如 $n$ 个 i.i.d. 二项随机变量之和无论 $n$ 多大仍为离散型，其冲激型 pdf 永远不会变成连续的高斯 pdf，但它们的积分（CDF）会趋近于高斯 CDF。
+\end{remark}
+
+\begin{example}[利用 CLT 近似计算区间概率]
+设 $X_1, \ldots, X_n$ i.i.d.，均值 $\mu$、方差 $\sigma^2$，令 $Y = \sum_{i=1}^n X_i$，则 $\E[Y] = n\mu$、$\sigma_Y^2 = n\sigma^2$。构造标准化变量 $Z = \frac{Y - n\mu}{\sqrt{n}\sigma} = \frac{1}{\sqrt{n}}\sum_{i=1}^n \frac{X_i - \mu}{\sigma}$，由 CLT 得
+\[
+    P[a \le Y \le b] = P\!\left[\frac{a - n\mu}{\sqrt{n}\sigma} \le Z \le \frac{b - n\mu}{\sqrt{n}\sigma}\right] \simeq \frac{1}{\sqrt{2\pi}} \int_{a'}^{b'} e^{-z^2/2}\,\mathrm{d}z.
+\]
+\end{example}
+
+% \begin{figure}[H]
+%     \centering
+%     \includegraphics[width=0.7\linewidth]{figs/ch4_clt_uniform.png}
+%     \caption{独立均匀随机变量逐项相加时分布迅速趋近钟形（高斯）的直观示意}
+% \end{figure}

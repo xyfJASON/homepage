@@ -1,0 +1,216 @@
+\section{简要介绍}
+
+\subsection{基础定义}
+
+概率的直观定义来自频率解释：$P[E] = \lim_{n \to \infty} \frac{n_E}{n}$。更严格的方法建立在公理化概率论之上。
+
+\begin{definition}[试验，样本空间，事件]
+基于公理化理论，首先定义：
+\begin{itemize}
+    \item 试验 (Experiment)
+    \item 样本空间 $\Omega$：所有可能结果的集合
+    \item 事件 $E$：样本空间 $\Omega$ 的子集
+\end{itemize}
+\end{definition}
+
+\begin{example}
+抛两次硬币，则样本空间为 $\Omega=\{HH,HT,TH,TT\}$，至少一个正面朝上的事件是 $\{HH,HT,TH\}$。
+\end{example}
+
+\begin{example}
+随机选择一个人数头发，则样本空间为 $\Omega=\{0,1,2,\ldots,10^7\}$。
+\end{example}
+
+\begin{example}
+在弹性碰撞中观测核粒子的偏转角，样本空间为 $\Omega = \{\theta : -\pi \le \theta \le \pi\}$，一个事件的例子为 $E = \{-\pi/4 \le \theta \le \pi/4\} \subset \Omega$。
+\end{example}
+
+% \begin{example}
+% 测量电阻消耗的瞬时功率，样本空间为 $\Omega = \{P : P \ge 0\}$，一个事件的例子为 $E = \{P \ge 10^{-1}\ \text{watts}\}$。
+% \end{example}
+
+\begin{remark}\;
+\begin{itemize}
+    \item 上述连续型试验的样本空间 $\Omega$ 是不可数无穷集，因此子集数目也是不可数无穷的。
+    \item 若有限样本空间 $\Omega = \{\zeta_1, \zeta_2, \ldots, \zeta_N\}$，则 $\Omega$ 的子集总数为 $2^N$。
+    \item $\Omega$ 本身称为必然事件，空集 $\varnothing$ 称为不可能事件。
+\end{itemize}
+\end{remark}
+
+\subsection{集合代数}
+
+设 $E, F \subseteq \Omega$，基本集合运算定义如下：
+\begin{itemize}
+    \item 并集：$E \cup F$（或 $E+F$）$= \{\zeta : \zeta \in E \text{ 或 } \zeta \in F\}$。若 $E \subset F$，则 $E \cup F = F$。
+    \item 交集：$E \cap F$（或 $EF$）$= \{\zeta : \zeta \in E \text{ 且 } \zeta \in F\}$。若 $EF = \varnothing$，则称 $E$ 与 $F$ 不相交（互斥）。
+    \item 补集：$E^c = \{\zeta \in \Omega : \zeta \notin E\}$，满足 $E \cup E^c = \Omega$，$E E^c = \varnothing$。
+    \item 差集：$E - F = E F^c$，一般地 $E - F \ne F - E$。
+    \item 异或（对称差）：$E \oplus F = (E - F) \cup (F - E)$，即属于 $E$ 或 $F$ 但不同时属于二者的元素集合。
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{figs/ch1_venn.png}
+    % \caption{集合运算的维恩图示意}
+\end{figure}
+
+\begin{property}[常用集合恒等式]\;
+\begin{itemize}
+    \item $F = FE \cup FE^c$。
+    \item $E = F \iff E \subseteq F \text{ 且 } F \subseteq E$。
+    \item 德摩根律 (De Morgan's laws)：$\left(\bigcup_{i=1}^{n}E_i\right)^c = \bigcap_{i=1}^{n} E_i^c, \quad\left(\bigcap_{i=1}^{n} E_i\right)^c = \bigcup_{i=1}^{n} E_i^c.$
+\end{itemize}
+\end{property}
+
+\subsection{概率的公理化定义}
+
+\begin{definition}[概率公理]
+概率是一个集合函数 $P[\cdot]$，为每个事件 $E$ 赋予实数 $P[E]$，满足以下三条公理：
+\begin{enumerate}
+    \item $P[E] \ge 0$；
+    \item $P[\Omega] = 1$；
+    \item 若 $EF = \varnothing$，则 $P[E \cup F] = P[E] + P[F]$。
+\end{enumerate}
+\end{definition}
+
+\begin{property}[基本推论]
+由公理 1--3 可推导出：
+\begin{enumerate}
+    \item $P[\varnothing] = 0$；
+    \item $P[EF^c] = P[E] - P[EF]$；
+    \item $P[E] = 1 - P[E^c]$；
+    \item $P[E \cup F] = P[E] + P[F] - P[EF]$。
+\end{enumerate}
+\end{property}
+
+\begin{proof}[性质 4 的证明]
+将 $E \cup F$ 拆分为三个两两互斥事件的并：$E \cup F = EF^c \cup E^c F \cup EF$。由公理 3 及性质 2：
+\begin{align*}
+    P[E \cup F] &= P[EF^c] + P[E^c F] + P[EF] \\
+    &= (P[E] - P[EF]) + (P[F] - P[EF]) + P[EF] \\
+    &= P[E] + P[F] - P[EF].
+\end{align*}
+\end{proof}
+
+\begin{example}
+从编号为 $1, 2, \ldots, 12$ 的 12 个球中随机抽取一个，设 $A = \{1, \ldots, 6\}$，$B = \{3, \ldots, 9\}$，则 $AB = \{3, 4, 5, 6\}$，有 $P[A] = 6/12$，$P[B] = 7/12$，$P[AB] = 4/12$。
+\end{example}
+
+\subsection{联合概率、条件概率、全概率与独立性}
+
+\begin{definition}[条件概率]
+给定事件 $A$（$P[A] > 0$），事件 $B$ 发生的条件概率定义为
+\[
+    P[B \vert A] \triangleq \frac{P[AB]}{P[A]},
+\]
+其中 $P[AB]$ 为 $A$ 与 $B$ 的联合概率。条件概率同样满足概率的三条公理：$P[E \vert A] \ge 0$，$P[\Omega \vert A] = 1$，且当 $EF = \varnothing$ 时 $P[E \cup F \vert A] = P[E \vert A] + P[F \vert A]$。
+\end{definition}
+
+\begin{theorem}[全概率公式]
+设 $A_1, A_2, \ldots, A_n$ 为两两互斥且完备的事件组（$\bigcup_{i=1}^n A_i = \Omega$，且 $P[A_i] \ne 0$），则对任意事件 $B$ 有
+\[
+    P[B] = \sum_{i=1}^{n} P[B \vert A_i] P[A_i].
+\]
+\end{theorem}
+
+\begin{example}[二元对称信道]
+设输入 $X \in \{0, 1\}$ 且 $P[X=0] = P[X=1] = 0.5$，信道转移概率为 $P[Y=0 \vert X=0] = P[Y=1 \vert X=1] = 0.9$，$P[Y=1 \vert X=0] = P[Y=0 \vert X=1] = 0.1$。则联合概率为 $P[X=0, Y=0] = P[X=1, Y=1] = 0.45$，$P[X=0, Y=1] = P[X=1, Y=0] = 0.05$；由全概率公式得 $P[Y=0] = 0.9 \times 0.5 + 0.1 \times 0.5 = 0.5$，$P[Y=1] = 0.5$。
+\end{example}
+
+\begin{definition}[事件独立性]\;
+\begin{itemize}
+    \item 两个事件 $A, B$ 独立，当且仅当 $P[AB] = P[A]P[B]$。%（等价于 $P[A \vert B] = P[A]$ 且 $P[B \vert A] = P[B]$）。
+    \item 三个事件 $A, B, C$ 相互独立，当且仅当两两独立且 $P[ABC] = P[A]P[B]P[C]$。
+    \item 一般地，$n$ 个事件 $A_1, \ldots, A_n$ 相互独立，当且仅当对任意索引组合 $1 \le i < j < k < \cdots \le n$，其交集概率均等于各自概率的乘积。
+\end{itemize}
+\end{definition}
+
+\subsection{贝叶斯定理及应用}
+
+\begin{theorem}[贝叶斯定理 Bayes' Theorem]
+设 $A_1, \ldots, A_n$ 为互斥完备事件组，$P[A_i] \ne 0$，$B$ 为同一概率空间中满足 $P[B] > 0$ 的事件，则
+\[
+    P[A_j \vert B] = \frac{P[B \vert A_j] P[A_j]}{\sum_{i=1}^{n} P[B \vert A_i] P[A_i]}.
+\]
+\end{theorem}
+
+\begin{example}[二元对称信道后验概率]
+设先验概率 $P[X=0] = P_0$，$P[X=1] = P_1$，误码率为 $\beta$（即 $P[Y=1 \vert X=0] = P[Y=0 \vert X=1] = \beta$），则接收到 $Y=1$ 时发送 $X=1$ 的后验概率为
+\[
+    P[X=1 \vert Y=1] = \frac{P_1 (1 - \beta)}{P_1 (1 - \beta) + P_0 \beta}.
+\]
+\end{example}
+
+\begin{example}[医学检测中的假阳性]
+设 $A$ 表示检测呈阳性，$B$ 表示确实患癌。已知 $P[A \vert B] = P[A^c \vert B^c] = 0.95$，患病先验概率 $P[B] = 0.005$。则检测呈阳性时真正患癌的概率为
+\[
+    P[B \vert A] = \frac{0.95 \times 0.005}{0.95 \times 0.005 + 0.05 \times 0.995} \approx 0.087.
+\]
+尽管检测灵敏度与特异度均达 $95\%$，但由于基础患病率极低，阳性结果中仍有极高的虚警（假阳性）比例。
+\end{example}
+
+\subsection{二项分布、多项分布与泊松分布}
+
+\begin{definition}[二项概率律 Binomial Law]
+进行 $n$ 次独立伯努利试验，每次成功概率为 $p$，失败概率为 $q = 1 - p$，则恰好成功 $k$ 次的概率为
+\[
+    b(k; n, p) \triangleq \binom{n}{k} p^k q^{n-k} = C_k^n p^k q^{n-k}, \qquad C_k^n = \frac{n!}{k!(n-k)!}.
+\]
+\end{definition}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\linewidth]{figs/ch1_binomial.png}
+    % \caption{不同参数下的二项概率分布 $b(k; n, p)$}
+\end{figure}
+
+记二项分布函数（不超过 $k$ 次成功的概率）为 $B(k; n, p) = \sum_{i=0}^{k} b(i; n, p)$，则：
+\begin{itemize}
+    \item 至少 $k$ 次成功的概率：$1 - B(k-1; n, p) = \sum_{i=k}^{n} b(i; n, p)$；
+    \item 超过 $k$ 次且不超过 $j$ 次成功的概率：$\sum_{i=k+1}^{j} b(i; n, p)$。
+\end{itemize}
+
+\begin{example}
+10 个独立二进制脉冲到达接收机，每个脉冲误码率为 $0.001$，则至少出现一次误码的概率为 $1 - (0.999)^{10} \approx 0.01$。
+\end{example}
+
+\begin{example}
+11 个人各抛一次均匀硬币，恰好有一人与其余人结果不同的概率为 $C_{10}^{11}(0.5)^{11} + C_1^{11}(0.5)^{11} = 0.01074$。
+\end{example}
+
+\begin{example}
+5 枚导弹射向航母，每枚突破拦截的概率为 $0.1$，至少 2 枚命中才会击沉，则航母仍浮在水面的概率为 $1 - \sum_{i=2}^{5} C_i^5 (0.1)^i (0.9)^{5-i} \approx 0.92$。
+\end{example}
+
+\begin{definition}[多项概率律 Multinomial Law]
+考虑具有 $k$ 种可能结果 $\zeta_1, \ldots, \zeta_k$ 的广义伯努利试验，对应概率为 $p_1, \ldots, p_k$（$\sum_{i=1}^k p_i = 1$）。在 $n$ 次独立试验中，$\zeta_i$ 恰好出现 $r_i$ 次（$\sum_{i=1}^k r_i = n$）的概率为
+\[
+    P\bigl((r_1, \ldots, r_k); n, (p_1, \ldots, p_k)\bigr) = \frac{n!}{r_1! r_2! \cdots r_k!} p_1^{r_1} p_2^{r_2} \cdots p_k^{r_k}.
+\]
+\end{definition}
+
+\begin{remark}[多项式系数的解释]
+在长度为 $n$ 的结果序列中，先选出 $r_1$ 个位置放置 $\zeta_1$，有 $C_{r_1}^n$ 种方式；在剩余的 $n - r_1$ 个位置中选出 $r_2$ 个放置 $\zeta_2$，有 $C_{r_2}^{n - r_1}$ 种方式。依次类推，总排列数为
+\[
+    C_{r_1}^{n} C_{r_2}^{n - r_1} \cdots C_{r_k}^{n - r_1 - r_2 - \cdots - r_{k-1}} = \frac{n!}{r_1! r_2! \cdots r_k!}.
+\]
+\end{remark}
+
+\begin{theorem}[二项分布的渐近行为与泊松概率律]
+当 $n \to \infty$、$p \to 0$ 且 $k \ll n$ 时，二项分布趋近于泊松分布：
+\[
+    b(k; n, p) \longrightarrow e^{-np} \frac{(np)^k}{k!}.
+\]
+一般地，设单位时间内事件平均发生次数为 $\lambda$，则在时间间隔 $\tau$ 内发生 $k$ 次事件的泊松概率律为
+\[
+    P(k; \tau) = e^{-\lambda \tau} \frac{(\lambda \tau)^k}{k!}.
+\]
+\end{theorem}
+
+\begin{example}
+计算机含 $n = 10000$ 个元件，每个元件年失效率 $p = 10^{-4}$，任一元件失效即整机失效，一年后仍正常工作的概率为 $b(0; 10000, 10^{-4}) \approx e^{-1} \approx 0.3679$。
+\end{example}
+
+\begin{example}
+总机平均每分钟收到 $\lambda = 16$ 个来电，每分钟最多处理 24 个来电，则发生饱和的概率为 $\sum_{k=25}^{\infty} e^{-16} \frac{16^k}{k!} \approx 0.017$。
+\end{example}

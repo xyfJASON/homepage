@@ -1,0 +1,448 @@
+\section{随机向量与参数估计}
+
+\subsection{联合分布、联合密度与多维变换}
+
+设 $n$ 维随机向量 $\mathbf{X} = [X_1, X_2, \ldots, X_n]^T$，其联合分布函数与联合密度函数分别为
+\[
+    F_{\mathbf{X}}(\mathbf{x}) = P[X_1 \le x_1, \ldots, X_n \le x_n] \triangleq P[\mathbf{X} \le \mathbf{x}], \qquad
+    f_{\mathbf{X}}(\mathbf{x}) = \frac{\partial^n F_{\mathbf{X}}(\mathbf{x})}{\partial x_1 \cdots \partial x_n}.
+\]
+与一维情形类似，联合分布函数满足边界条件 $F_{\mathbf{X}}(\boldsymbol{\infty}) = 1$、$F_{\mathbf{X}}(-\boldsymbol{\infty}) = 0$。由于在无穷小邻域内有
+$f_{\mathbf{X}}(\mathbf{x})\,\Delta x_1 \cdots \Delta x_n \simeq P[x_1 < X_1 \le x_1 + \Delta x_1, \ldots, x_n < X_n \le x_n + \Delta x_n]$，
+联合分布函数可表示为联合密度函数的多重积分：
+\[
+    F_{\mathbf{X}}(\mathbf{x}) = \int_{-\infty}^{x_1}\cdots\int_{-\infty}^{x_n} f_{\mathbf{X}}(\mathbf{x}')\,\mathrm{d}x_1'\cdots\mathrm{d}x_n' \triangleq \int_{-\infty}^{\mathbf{x}} f_{\mathbf{X}}(\mathbf{x}')\,\mathrm{d}\mathbf{x}'.
+\]
+给定事件 $B$（$P[B] > 0$），条件分布函数定义为
+\[
+    F_{\mathbf{X} \vert B}(\mathbf{x} \vert B) = P[\mathbf{X} \le \mathbf{x} \vert B] = \frac{P[\mathbf{X} \le \mathbf{x}, B]}{P[B]}.
+\]
+对互斥完备事件组 $\{B_i\}_{i=1}^n$，联合分布与联合密度均满足全概率公式：
+\[
+    F_{\mathbf{X}}(\mathbf{x}) = \sum_{i=1}^n F_{\mathbf{X} \vert B_i}(\mathbf{x} \vert B_i) P[B_i], \qquad
+    f_{\mathbf{X}}(\mathbf{x}) = \sum_{i=1}^n f_{\mathbf{X} \vert B_i}(\mathbf{x} \vert B_i) P[B_i].
+\]
+
+对两个随机向量 $\mathbf{X} = [X_1, \ldots, X_n]^T$ 与 $\mathbf{Y} = [Y_1, \ldots, Y_m]^T$，其联合分布函数与联合密度函数分别为
+\[
+    F_{\mathbf{X}\mathbf{Y}}(\mathbf{x}, \mathbf{y}) = P[\mathbf{X} \le \mathbf{x}, \mathbf{Y} \le \mathbf{y}], \qquad
+    f_{\mathbf{X}\mathbf{Y}}(\mathbf{x}, \mathbf{y}) = \frac{\partial^{m+n} F_{\mathbf{X}\mathbf{Y}}(\mathbf{x}, \mathbf{y})}{\partial x_1 \cdots \partial x_n\,\partial y_1 \cdots \partial y_m}.
+\]
+边缘密度通过对多余分量积分得到：
+\[
+    f_{\mathbf{X}}(\mathbf{x}) = \int_{-\infty}^{\infty}\cdots\int_{-\infty}^{\infty} f_{\mathbf{X}\mathbf{Y}}(\mathbf{x}, \mathbf{y})\,\mathrm{d}y_1 \cdots \mathrm{d}y_m, \qquad
+    f_{\mathbf{X}'}(\mathbf{x}') = \int_{-\infty}^{\infty} f_{\mathbf{X}}(\mathbf{x})\,\mathrm{d}x_n,
+\]
+其中 $\mathbf{X}' = [X_1, \ldots, X_{n-1}]^T$ 为 $\mathbf{X}$ 去掉最后一个分量后的子向量。
+
+\begin{definition}[函数独立性]
+称 $n$ 个变换函数 $Y_i = g_i(X_1, \ldots, X_n)$（$i=1,\ldots,n$）是函数独立的，如果不存在非平凡函数 $H(Y_1, Y_2, \ldots, Y_n)$ 对所有 $(X_1, \ldots, X_n)$ 恒等于零。函数独立性保证了方程组 $\mathbf{y} = \mathbf{g}(\mathbf{x})$ 的反解仅有有限组。
+\end{definition}
+
+\begin{example}[非函数独立的反例]
+下述变换不是函数独立的
+\begin{align*}
+&Y_1 = X_1 - 2X_2 + X_3 \\
+&Y_2 = 3X_1 + 2X_2 + 2X_3 \\
+&Y_3 = 5X_1 - 2X_2 + 4X_3     
+\end{align*}
+因为对所有 $X_1, X_2, X_3$ 恒有 $2Y_1 + Y_2 - Y_3 \equiv 0$。
+\end{example}
+
+\begin{theorem}[随机向量的多维变换]
+设 $\mathbf{Y} = \mathbf{g}(\mathbf{X})$ 由 $n$ 个函数独立的映射 $Y_i = g_i(X_1, \ldots, X_n)$ 构成（若输出维数小于 $n$，可引入辅助函数补齐）。若方程组具有唯一反解 $X_i = \phi_i(Y_1, \ldots, Y_n)$，记作 $\mathbf{x}_r$，则
+\[
+    f_{\mathbf{Y}}(\mathbf{y}) = f_{\mathbf{X}}(\mathbf{x}_r)|\tilde{J}| = \frac{f_{\mathbf{X}}(\mathbf{x}_r)}{|J|}.
+\]
+一般地，若方程组共有 $k$ 组反解 $\mathbf{x}_r^{(i)} = \boldsymbol{\phi}_i(\mathbf{y})$，则
+\[
+    f_{\mathbf{Y}}(\mathbf{y}) = \sum_{i=1}^{k} f_{\mathbf{X}}\bigl(\mathbf{x}_r^{(i)}\bigr) |\tilde{J}_i| = \sum_{i=1}^{k} \frac{f_{\mathbf{X}}\bigl(\mathbf{x}_r^{(i)}\bigr)}{|J_i|},
+\]
+其中 $J = \left.\det\!\left[\dfrac{\partial g_l}{\partial x_m}\right]\right|_{\mathbf{x}=\mathbf{x}_r}$ 为正变换雅可比行列式，$\tilde{J} = J^{-1} = \det\!\left[\dfrac{\partial \phi_l}{\partial y_m}\right]$ 为反变换雅可比行列式。
+\end{theorem}
+
+\begin{example}
+设 $f_{\mathbf{X}}(\mathbf{x}) = (2\pi)^{-3/2} \exp\bigl(-\frac{1}{2}(x_1^2 + x_2^2 + x_3^2)\bigr)$，变换 $y_1 = x_1^2 - x_2^2,\, y_2 = x_1^2 + x_2^2,\, y_3 = x_3$。由 $y_2 \ge 0$ 及 $y_2 \pm y_1 \ge 0$ 知支撑域满足 $y_2 \ge |y_1|$，且共有 4 组反解：
+\[
+    x_1 = \pm\sqrt{\frac{y_1 + y_2}{2}}, \qquad
+    x_2 = \pm\sqrt{\frac{y_2 - y_1}{2}}, \qquad
+    x_3 = y_3.
+\]
+计算正变换雅可比行列式：
+\[
+    J = \det\begin{bmatrix} 2x_1 & -2x_2 & 0 \\ 2x_1 & 2x_2 & 0 \\ 0 & 0 & 1 \end{bmatrix} = 8x_1 x_2, \qquad
+    |J_1| = |J_2| = |J_3| = |J_4| = 4\sqrt{y_2^2 - y_1^2}.
+\]
+4 组反解对应的 $f_{\mathbf{X}}(\mathbf{x}_r^{(i)})$ 均相等（$x_1^2 + x_2^2 = y_2$），求和得
+\[
+    f_{\mathbf{Y}}(\mathbf{y}) = \frac{1}{4\sqrt{y_2^2 - y_1^2}} \sum_{i=1}^{4} f_{\mathbf{X}}\bigl(\mathbf{x}_r^{(i)}\bigr) u(y_2 - |y_1|)
+    = \frac{(2\pi)^{-3/2}}{\sqrt{y_2^2 - y_1^2}} \exp\!\left(-\frac{1}{2}(y_2 + y_3^2)\right) u(y_2 - |y_1|).
+\]
+\end{example}
+
+\subsection{期望向量与协方差矩阵}
+
+一般情况下，随机向量的联合分布函数或联合密度函数通常难以直接求得，仅有两种常见例外：（1）$\mathbf{X}$ 的各分量相互独立；（2）多维高斯分布。因此，实际中常采用虽不够完备但更易于计算的一阶矩与二阶矩来刻画随机向量。
+
+对实随机向量 $\mathbf{X}$，其均值向量 $\boldsymbol{\mu} = \E[\mathbf{X}]$ 的第 $i$ 个分量为
+\[
+    \mu_i = \int_{-\infty}^{\infty}\cdots\int_{-\infty}^{\infty} x_i f_{\mathbf{X}}(x_1, \ldots, x_n)\,\mathrm{d}x_1\cdots\mathrm{d}x_n.
+\]
+其相关矩阵 $\mathbf{R} = \E[\mathbf{X}\mathbf{X}^T]$ 与实对称协方差矩阵 $\mathbf{K}$ 满足：
+\[
+    \mathbf{K} = \E\bigl[(\mathbf{X} - \boldsymbol{\mu})(\mathbf{X} - \boldsymbol{\mu})^T\bigr] = \begin{bmatrix}
+        \sigma_1^2 & K_{12} & \cdots & K_{1n} \\
+        K_{21} & \sigma_2^2 & \cdots & K_{2n} \\
+        \vdots & \vdots & \ddots & \vdots \\
+        K_{n1} & K_{n2} & \cdots & \sigma_n^2
+    \end{bmatrix} = \mathbf{R} - \boldsymbol{\mu}\boldsymbol{\mu}^T,
+\]
+其中对角 $K_{ii} = \sigma_i^2$ 为各分量的方差，非对角 $K_{ij} = K_{ji} = \E[(X_i - \mu_i)(X_j - \mu_j)] = \mathrm{Cov}[X_i, X_j]$。
+
+\begin{example}
+设 $f_{\mathbf{X}}(x_1, x_2) = x_1 + x_2$（$0 < x_1, x_2 \le 1$，其余为 $0$）。直接积分得：
+\begin{gather*}
+    \mu_1 = \mu_2 = \int_0^1\!\int_0^1 x_1(x_1+x_2)\,\mathrm{d}x_1\,\mathrm{d}x_2 = 0.583, \\
+    R_{21} = \int_0^1\!\int_0^1 x_1 x_2(x_1+x_2)\,\mathrm{d}x_1\,\mathrm{d}x_2 = 0.333,
+\end{gather*}
+于是 $K_{12} = K_{21} = R_{21} - \mu_1\mu_2 = -0.007$，$\sigma_1^2 = \sigma_2^2 = \E[X_1^2] - \mu_1^2 = 0.077$，故 $\mathbf{K} = \begin{bmatrix} 0.077 & -0.007 \\ -0.007 & 0.077 \end{bmatrix}$，$\rho = \frac{K_{12}}{\sigma_1\sigma_2} = -0.091$（相关性很弱）。因此，就通过观测 $X_1$ 来预测 $X_2$（或反之）而言，可近似认为这两个随机变量是不相关的。
+\end{example}
+
+\begin{property}[随机向量的相关性]\;
+对于随机向量 $\mathbf{X}, \mathbf{Y}$：
+\begin{itemize}
+    \item 不相关：$\E[\mathbf{X}\mathbf{Y}^T] = \boldsymbol{\mu}_{\mathbf{X}}\boldsymbol{\mu}_{\mathbf{Y}}^T \iff \E[(\mathbf{X} - \boldsymbol{\mu}_{\mathbf{X}})(\mathbf{Y} - \boldsymbol{\mu}_{\mathbf{Y}})^T] = \mathbf{0}$；
+    \item 正交：$\E[\mathbf{X}\mathbf{Y}^T] = \mathbf{0}$；
+    \item 独立：$f_{\mathbf{X}\mathbf{Y}}(\mathbf{x}, \mathbf{y}) = f_{\mathbf{X}}(\mathbf{x}) f_{\mathbf{Y}}(\mathbf{y})$。独立可推出不相关，但反之一般不成立。
+\end{itemize}
+\end{property}
+\begin{property}[协方差矩阵]\;
+\begin{itemize}
+    \item 半正定性：任意实协方差矩阵 $\mathbf{K}$ 必为对称半正定矩阵（$\mathbf{K} \ge 0$），因为对任意实向量 $\mathbf{z}$ 有 $\mathbf{z}^T \mathbf{K} \mathbf{z} = \E\bigl[\{\mathbf{z}^T(\mathbf{X}-\boldsymbol{\mu})\}^2\bigr] \ge 0$。
+    \item 特征分解：$\mathbf{K} = \mathbf{U}\boldsymbol{\Lambda}\mathbf{U}^T$（亦称 $\mathbf{K}$ 与 $\boldsymbol{\Lambda}$ 相似），其中 $\mathbf{U}$ 为正交矩阵（$\mathbf{U}\mathbf{U}^T = \mathbf{U}^T\mathbf{U} = \mathbf{I}$），$\boldsymbol{\Lambda} = \mathrm{diag}(\lambda_1, \ldots, \lambda_n)$。$\mathbf{K} \ge 0$ 当且仅当所有特征值非负；$\mathbf{K} > 0$（正定）当且仅当所有特征值严格为正。
+\end{itemize}
+\end{property}
+
+\subsection{模式识别中的应用}
+
+\begin{theorem}[广义特征分解]
+设 $\mathbf{P}, \mathbf{Q}$ 为 $n \times n$ 实对称矩阵，且 $\mathbf{P} > 0$，则存在 $n \times n$ 矩阵 $\mathbf{V} = [\mathbf{v}_1, \ldots, \mathbf{v}_n]$ 使得
+\[
+    \mathbf{V}^T \mathbf{P} \mathbf{V} = \mathbf{I}, \qquad
+    \mathbf{V}^T \mathbf{Q} \mathbf{V} = \boldsymbol{\Lambda} = \mathrm{diag}(\lambda_1, \ldots, \lambda_n),
+\]
+其中实数 $\lambda_1, \ldots, \lambda_n$ 为满足广义特征方程
+\[
+    \mathbf{Q}\mathbf{v}_i = \lambda_i \mathbf{P}\mathbf{v}_i \iff (\mathbf{P}^{-1}\mathbf{Q})\mathbf{v}_i = \lambda_i \mathbf{v}_i
+\]
+的广义特征值。计算步骤：（1）解 $\det(\mathbf{P}^{-1}\mathbf{Q} - \lambda\mathbf{I}) = 0$ 得广义特征值 $\lambda_i$；（2）解 $(\mathbf{P}^{-1}\mathbf{Q} - \lambda_i\mathbf{I})\mathbf{v}_i' = \mathbf{0}$ 得未归一化向量 $\mathbf{v}_i'$；（3）取常数 $K_i$ 使 $\mathbf{v}_i = K_i \mathbf{v}_i'$ 满足 $\mathbf{v}_i^T \mathbf{P} \mathbf{v}_i = 1$。
+\end{theorem}
+
+\begin{example}[广义特征分解计算]
+设 $\mathbf{P} = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix},\, \mathbf{Q} = \begin{bmatrix} 3 & -1 \\ -1 & 3 \end{bmatrix}$。计算得 $\mathbf{P}^{-1}\mathbf{Q} = \begin{bmatrix} 7/3 & -5/3 \\ -5/3 & 7/3 \end{bmatrix}$，解特征方程得 $\lambda_1 = 4,\, \lambda_2 = 2/3$，对应未归一化特征向量 $\mathbf{v}_1' = [1, -1]^T,\, \mathbf{v}_2' = [1, 1]^T$。由 $\mathbf{v}_i^T \mathbf{P} \mathbf{v}_i = 1$ 得 $K_1 = 1/\sqrt{2},\, K_2 = 1/\sqrt{6}$，故 $\mathbf{V} = \begin{bmatrix} 1/\sqrt{2} & 1/\sqrt{6} \\ -1/\sqrt{2} & 1/\sqrt{6} \end{bmatrix}$。
+\end{example}
+
+\begin{definition}[向量投影]
+给定实非零向量 $\mathbf{x} = [x_1, \ldots, x_n]^T$，其在单位方向向量 $\mathbf{a}$（$\norm{\mathbf{a}} = 1$）上的投影定义为 $\mathbf{x}^T\mathbf{a} = \mathbf{a}^T\mathbf{x}$。由 Schwarz 不等式有
+\[
+    |\mathbf{x}^T\mathbf{a}| \le \norm{\mathbf{x}}\norm{\mathbf{a}},
+\]
+等号成立当且仅当 $\mathbf{a}$ 与 $\mathbf{x}$ 共线（即 $\mathbf{a} = K\mathbf{x}$）。
+\end{definition}
+
+\begin{theorem}[瑞利商]
+设实对称矩阵 $\mathbf{M}$ 的特征值满足 $\lambda_1 \ge \cdots \ge \lambda_n$，对应特征向量为 $\boldsymbol{\phi}_1, \ldots, \boldsymbol{\phi}_n$，则
+\begin{align*}
+    \lambda_1 &= \max_{\mathbf{x}} \frac{\mathbf{x}^T \mathbf{M} \mathbf{x}}{\norm{\mathbf{x}}^2} \quad (\text{在 }\; \mathbf{x} = K\boldsymbol{\phi}_1 \text{ 处取得}), \\
+    \lambda_k &= \max_{\mathbf{x}^T\boldsymbol{\phi}_1 = \cdots = \mathbf{x}^T\boldsymbol{\phi}_{k-1} = 0} \frac{\mathbf{x}^T \mathbf{M} \mathbf{x}}{\norm{\mathbf{x}}^2} \quad (\text{在 }\; \mathbf{x} = K\boldsymbol{\phi}_k \text{ 处取得}).
+\end{align*}
+\end{theorem}
+\begin{proof}
+对 $\mathbf{M}$ 作特征分解 $\mathbf{M} = \mathbf{U}\boldsymbol{\Lambda}\mathbf{U}^T$ 并令 $\mathbf{y} = \mathbf{U}^T\mathbf{x}$，则 $\norm{\mathbf{y}}^2 = \norm{\mathbf{x}}^2$，且 $\frac{\mathbf{x}^T\mathbf{M}\mathbf{x}}{\norm{\mathbf{x}}^2} = \frac{\sum_{i=1}^n \lambda_i y_i^2}{\sum_{i=1}^n y_i^2} \le \lambda_1$，在 $\mathbf{y} = [K, 0, \ldots, 0]^T$（即 $\mathbf{x} = K\boldsymbol{\phi}_1$）处取等号；在正交约束 $\mathbf{x}^T\boldsymbol{\phi}_1 = \cdots = \mathbf{x}^T\boldsymbol{\phi}_{k-1} = 0$（即 $y_1 = \cdots = y_{k-1} = 0$）下同理可得最大值为 $\lambda_k$，在 $\mathbf{x} = K\boldsymbol{\phi}_k$ 处取得。
+\end{proof}
+
+\begin{example}[Fisher 线性判别]
+设给定 $n$ 维观测向量 $\mathbf{X}$，需判别其来自类别 $\omega_1$ 还是 $\omega_2$，已知由训练样本得到的条件均值与条件协方差矩阵：
+\[
+    \boldsymbol{\mu}_i \triangleq \E[\mathbf{X} \vert \omega_i], \qquad
+    \mathbf{K}_i \triangleq \E\bigl[(\mathbf{X} - \boldsymbol{\mu}_i)(\mathbf{X} - \boldsymbol{\mu}_i)^T \vert \omega_i\bigr] \qquad (i = 1, 2).
+\]
+将来自未知类别的观测向量 $\mathbf{X}$ 投影到单位方向 $\mathbf{a}$（$\norm{\mathbf{a}} = 1$）上得到一维特征 $Y = \mathbf{X}^T\mathbf{a} = \mathbf{a}^T \mathbf{X}$，这一过程称为特征提取。为使两类投影特征尽可能分离，最大化类间距离与类内散度之比：
+\[
+    J(\mathbf{a}) = \frac{(\mathbf{a}^T \boldsymbol{\mu}_1 - \mathbf{a}^T \boldsymbol{\mu}_2)^2}{\mathbf{a}^T \mathbf{K}_1 \mathbf{a} + \mathbf{a}^T \mathbf{K}_2 \mathbf{a}} = \frac{\mathbf{a}^T(\boldsymbol{\mu}_1 - \boldsymbol{\mu}_2)(\boldsymbol{\mu}_1 - \boldsymbol{\mu}_2)^T\mathbf {a}}{\mathbf{a}^T (\mathbf{K}_1 + \mathbf{K}_2) \mathbf{a}} = \frac{\mathbf{a}^T \mathbf{Q} \mathbf{a}}{\mathbf{a}^T \mathbf{P} \mathbf{a}},
+\]
+令 $\mathbf{a} = \mathbf{V}\mathbf{b}$（$\mathbf{V}$ 的各列为 $(\mathbf{P}, \mathbf{Q})$ 的广义特征向量），则 $J(\mathbf{b}) = \frac{\mathbf{b}^T\boldsymbol{\Lambda}\mathbf{b}}{\norm{\mathbf{b}}^2}$，在 $\mathbf{b} = \boldsymbol{\phi}_1 = [1, 0, \ldots, 0]^T$ 处取得最大值 $\lambda_1$，即最优方向 $\mathbf{a} = \mathbf{V}\boldsymbol{\phi}_1 = \mathbf{v}_1$ 满足
+\[
+    \mathbf{P}^{-1}(\boldsymbol{\mu}_1 - \boldsymbol{\mu}_2)\underbrace{(\boldsymbol{\mu}_1 - \boldsymbol{\mu}_2)^T \mathbf{a}}_{\text{标量}} = \lambda_1 \mathbf{a}
+    \implies \mathbf{a} = \frac{k}{\lambda_1}(\mathbf{K}_1 + \mathbf{K}_2)^{-1}(\boldsymbol{\mu}_1 - \boldsymbol{\mu}_2),
+\]
+其中常数 $k$ 用于单位归一化。若假设投影特征 $Y = \mathbf{a}^T\mathbf{X}$ 服从高斯分布，则可据此确定一维特征空间的最优划分（转化为简单的标量检测问题）。
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\linewidth]{figs/ch5_fisher.png}
+    % \caption{不同投影方向下的类别可分性与混淆区域（Fisher 线性判别）}
+\end{figure}
+\end{example}
+
+\subsection{多维高斯分布与线性变换}
+
+% 对一维高斯随机变量，其概率密度为 $f_X(x) = \frac{1}{\sqrt{2\pi}\sigma}\exp\!\bigl(-\frac{1}{2}(\frac{x-\mu}{\sigma})^2\bigr)$。若 $n$ 维随机向量 $\mathbf{X} = [X_1, \ldots, X_n]^T$ 的各分量相互独立且均为高斯分布，则其联合密度为
+% \[
+%     f_{\mathbf{X}}(x_1, \ldots, x_n) = \prod_{i=1}^{n} f_{X_i}(x_i)
+%     = \frac{1}{(2\pi)^{n/2}\sigma_1\cdots\sigma_n}\exp\!\left[-\frac{1}{2}\sum_{i=1}^{n}\left(\frac{x_i-\mu_i}{\sigma_i}\right)^2\right],
+% \]
+% 记 $\mathbf{K} = \mathrm{diag}\{\sigma_1^2, \ldots, \sigma_n^2\}$，上式可紧凑写作下述矩阵形式。事实上，即使 $\mathbf{K}$ 不为对角阵，只要 $\mathbf{K}$ 为正定对称矩阵，该表达式依然是一个合法的高斯联合概率密度（对应分量间存在相关性的多维高斯分布）。
+
+\begin{definition}[多维高斯概率密度]
+均值为 $\boldsymbol{\mu}$、协方差矩阵 $\mathbf{K}$ 的 $n$ 维高斯随机向量 $\mathbf{X}$ 的联合 pdf 为
+\[
+    f_{\mathbf{X}}(\mathbf{x}) = \frac{1}{(2\pi)^{n/2} [\det(\mathbf{K})]^{1/2}} \exp\!\left[-\frac{1}{2}(\mathbf{x} - \boldsymbol{\mu})^T \mathbf{K}^{-1} (\mathbf{x} - \boldsymbol{\mu})\right].
+\]
+\end{definition}
+
+\textbf{去相关 / 白化}：对 $\mathbf{K} = \mathbf{U}\boldsymbol{\Lambda}\mathbf{U}^T$ 特征分解，代入上式得：
+\begin{align*}
+f_{\mathbf{X}}(\mathbf{x}) &= \frac{1}{(2\pi)^{n/2} [\det(\mathbf{U}\boldsymbol{\Lambda}\mathbf{U}^T)]^{1/2}} \exp\!\left[-\frac{1}{2}(\mathbf{x} - \boldsymbol{\mu})^T (\mathbf{U}\boldsymbol{\Lambda}\mathbf{U}^T)^{-1} (\mathbf{x} - \boldsymbol{\mu})\right]\\
+&= \frac{1}{(2\pi)^{n/2} [\det(\boldsymbol{\Lambda})]^{1/2}} \exp\!\left[-\frac{1}{2}(\underbrace{\mathbf{U}^{-1}\mathbf{x}}_{\triangleq\mathbf y} - \underbrace{\mathbf{U}^{-1}\boldsymbol{\mu}}_{\triangleq{\boldsymbol\mu}_{\mathbf y}})^T \boldsymbol{\Lambda}^{-1} (\mathbf{U}^{-1}\mathbf{x} - \mathbf{U}^{-1}\boldsymbol{\mu})\right]
+\end{align*}
+因此 $\mathbf{Y} = \mathbf{U}^{-1} \mathbf{X}=\mathbf{U}^T \mathbf{X}$ 将协方差为 $\mathbf{K}$ 的相关高斯向量变为协方差为 $\boldsymbol{\Lambda}$ 的独立高斯向量；反之，变换 $\mathbf{X} = \mathbf{U}\mathbf{Y}$ 将协方差为 $\boldsymbol{\Lambda}$ 的独立高斯向量变为协方差为 $\mathbf{K}$ 的相关高斯向量。进一步地，$\mathbf{Y} = \boldsymbol{\Lambda}^{-1/2}\mathbf{U}^T \mathbf{X}$ 可得各分量独立且单位方差的标准高斯向量。
+
+\textbf{相关样本生成}：若 $\mathbf{X} \sim \mathcal{N}(\mathbf{0}, \mathbf{I})$（各分量 i.i.d. 且服从 $\mathcal{N}(0,1)$），设 $\mathbf{K} = \mathbf{C}^T\mathbf{C}$，$\mathbf{C} = \boldsymbol{\Lambda}^{1/2}\mathbf{U}^T$，则 $\mathbf{Y} = \mathbf{C}^T\mathbf{X}$ 是协方差矩阵为 $\mathbf{K}$ 的相关高斯随机向量。该结论常用于在计算机仿真中由不相关样本生成相关高斯样本。
+
+\begin{theorem}[高斯向量的线性变换]
+若 $\mathbf{X} \sim \mathcal{N}(\boldsymbol{\mu}, \mathbf{K})$（$\mathbf{K} > 0$）且 $\mathbf{A}_{mn}$ 为行满秩的 $m \times n$ 矩阵（$m \le n$，各行线性无关），则 $\mathbf{Y} = \mathbf{A}_{mn}\mathbf{X}$ 仍为高斯随机向量，且
+\[
+    \boldsymbol{\mu}_{\mathbf{Y}} = \mathbf{A}_{mn}\boldsymbol{\mu}, \qquad
+    \mathbf{K}_{\mathbf{Y}} = \mathbf{A}_{mn}\mathbf{K}\mathbf{A}_{mn}^T.
+\]
+\end{theorem}
+
+\begin{example}
+设零均值高斯向量 $\mathbf{X}$ 的协方差矩阵为 $\mathbf{K} = \begin{bmatrix} 3 & -1 \\ -1 & 3 \end{bmatrix}$，求 $\mathbf{Y} = \mathbf{D}\mathbf{X}$ 使 $\E[\mathbf{Y}\mathbf{Y}^T] = \mathbf{D}\mathbf{K}\mathbf{D}^T = \mathbf{I}$。特征分解得 $\boldsymbol{\Lambda} = \mathrm{diag}(4, 2)$，$\mathbf{U} = \frac{1}{\sqrt{2}}\begin{bmatrix} 1 & 1 \\ -1 & 1 \end{bmatrix}$，故取
+\[
+    \mathbf{D} = \boldsymbol{\Lambda}^{-1/2}\mathbf{U}^T = \frac{1}{\sqrt{2}}\begin{bmatrix} 1/2 & -1/2 \\ 1/\sqrt{2} & 1/\sqrt{2} \end{bmatrix},
+\]
+直接验证可得 $\mathbf{D}\mathbf{K}\mathbf{D}^T = \mathbf{I}$。
+\end{example}
+
+\begin{example}
+设联合高斯随机变量 $X_1, X_2$ 的联合密度函数为
+\[
+    f_{X_1 X_2}(x_1, x_2) = \frac{1}{2\pi\sigma^2\sqrt{1-\rho^2}} \exp\!\left(\frac{-1}{2\sigma^2(1-\rho^2)}(x_1^2 - 2\rho x_1 x_2 + x_2^2)\right),
+\]
+取 $\rho = -0.5$，试由 $X_1, X_2$ 构造两个相互独立的非平凡联合高斯随机变量 $Y_1, Y_2$（避免 $Y_1 = Y_2 = 0$）。令 $\mathbf{x} = [x_1, x_2]^T$，将密度写成矩阵形式：
+\begin{gather*}
+f_{X_1 X_2}(x_1, x_2)
+= \frac{1}{2\pi[\det(\mathbf{K})]^{1/2}}
+  \exp\!\left(-\frac{1}{2}\mathbf{x}^T\mathbf{K}^{-1}\mathbf{x}\right), \\
+\mathbf{K}^{-1}
+= \frac{1}{\sigma^2(1-\rho^2)}
+  \begin{bmatrix} 1 & -\rho \\ -\rho & 1 \end{bmatrix}
+= \frac{4}{3\sigma^2}
+  \begin{bmatrix} 1 & 0.5 \\ 0.5 & 1 \end{bmatrix}.
+\end{gather*}
+% \[
+%     f_{X_1 X_2}(x_1, x_2) = \frac{1}{2\pi[\det(\mathbf{K})]^{1/2}} \exp\!\left(-\frac{1}{2}\mathbf{x}^T\mathbf{K}^{-1}\mathbf{x}\right), \qquad
+%     \mathbf{K}^{-1} = \frac{1}{\sigma^2(1-\rho^2)}\begin{bmatrix} 1 & -\rho \\ -\rho & 1 \end{bmatrix} = \frac{4}{3\sigma^2}\begin{bmatrix} 1 & 0.5 \\ 0.5 & 1 \end{bmatrix}.
+% \]
+对 $\mathbf{K}^{-1}$ 作特征分解得
+\[
+    \mathbf{K}^{-1} = \tilde{\mathbf{U}}\boldsymbol{\Lambda}^{-1}\tilde{\mathbf{U}}^T
+    = \left(\frac{1}{\sqrt{2}}\begin{bmatrix} 1 & 1 \\ 1 & -1 \end{bmatrix}\right)
+      \begin{bmatrix} 2/\sigma^2 & 0 \\ 0 & 2/(3\sigma^2) \end{bmatrix}
+      \left(\frac{1}{\sqrt{2}}\begin{bmatrix} 1 & 1 \\ 1 & -1 \end{bmatrix}\right).
+\]
+取 $\mathbf{Y} = [Y_1, Y_2]^T = \tilde{\mathbf{U}}^T\mathbf{X}$（即 $Y_1 = \frac{1}{\sqrt{2}}(X_1 + X_2),\, Y_2 = \frac{1}{\sqrt{2}}(X_1 - X_2)$），其联合密度变为
+\[
+    f_{\mathbf{Y}}(\mathbf{y}) = \frac{1}{2\pi[\det(\boldsymbol{\Lambda})]^{1/2}}\exp\!\left(-\frac{1}{2}\mathbf{y}^T\boldsymbol{\Lambda}^{-1}\mathbf{y}\right),
+\]
+其中 $\boldsymbol{\Lambda} = \mathrm{diag}(\sigma^2/2,\, 3\sigma^2/2)$ 为对角阵，故 $Y_1$ 与 $Y_2$ 相互独立。
+\end{example}
+
+\subsection{随机向量的特征函数}
+
+\begin{definition}[随机向量的特征函数]
+\[
+    \Phi_{\mathbf{X}}(\boldsymbol{\omega}) = \E\bigl[e^{j\boldsymbol{\omega}^T \mathbf{X}}\bigr]
+    = \int_{-\infty}^{\infty}\cdots\int_{-\infty}^{\infty} f_{\mathbf{X}}(x_1, \ldots, x_n) e^{j(\omega_1 x_1 + \cdots + \omega_n x_n)}\,\mathrm{d}x_1\cdots\mathrm{d}x_n,
+\]
+除指数符号相反外，上式即为联合密度的 $n$ 维傅里叶变换，其逆变换关系为
+\[
+    f_{\mathbf{X}}(\mathbf{x}) = \frac{1}{(2\pi)^n} \int_{-\infty}^{\infty} \Phi_{\mathbf{X}}(\boldsymbol{\omega}) e^{-j\boldsymbol{\omega}^T \mathbf{x}}\,\mathrm{d}\boldsymbol{\omega}.
+\]
+\end{definition}
+
+\begin{property}[特征函数的矩生成与边缘性质]\;
+\begin{itemize}
+    \item 任意混合矩（若存在）均可由特征函数在原点处的偏导数求得：
+    \[
+        \E[X_1^{k_1}\cdots X_n^{k_n}] = j^{-(k_1+\cdots+k_n)} \left.\frac{\partial^{k_1+\cdots+k_n}\Phi_{\mathbf{X}}(\omega_1, \ldots, \omega_n)}{\partial \omega_1^{k_1}\cdots\partial \omega_n^{k_n}}\right|_{\omega_1 = \cdots = \omega_n = 0}.
+    \]
+    \item 任意子向量的边缘特征函数只需将对应多余频率分量置零即可，例如对三维随机向量有：
+    \begin{gather*}
+    \Phi_{X_1 X_2}(\omega_1, \omega_2) = \Phi_{X_1 X_2 X_3}(\omega_1, \omega_2, 0)\\
+    \Phi_{X_1 X_3}(\omega_1, \omega_3) = \Phi_{X_1 X_2 X_3}(\omega_1, 0, \omega_3)\\
+    \Phi_{X_1}(\omega_1) = \Phi_{X_1 X_2 X_3}(\omega_1, 0, 0)
+    \end{gather*}
+\end{itemize}
+\end{property}
+
+\begin{example}[$n$ 个 i.i.d. 泊松随机变量之和]
+单个 $\mathrm{Poisson}(\lambda)$ 变量的特征函数为 $\Phi_{X_i}(\omega) = \sum_{k=0}^\infty \frac{\lambda^k e^{j\omega k}}{k!} e^{-\lambda} = e^{\lambda(e^{j\omega}-1)}$，故 $Z = \sum_{i=1}^n X_i$ 的特征函数为 $\Phi_Z(\omega) = \prod_{i=1}^n \Phi_{X_i}(\omega) = e^{n\lambda(e^{j\omega}-1)}$，仍服从 $\mathrm{Poisson}(n\lambda)$。
+\end{example}
+
+\begin{example}[多维高斯向量的特征函数]
+对 $\mathbf{X} \sim \mathcal{N}(\boldsymbol{\mu}, \mathbf{K})$，其特征函数为：
+\[
+\Phi_{\mathbf X}(\boldsymbol\omega)=\frac{1}{(2\pi)^{n/2} [\det(\mathbf{K})]^{1/2}} \int_{-\infty}^{\infty}\exp\!\left[-\frac{1}{2}(\mathbf{x} - \boldsymbol{\mu})^T \mathbf{K}^{-1} (\mathbf{x} - \boldsymbol{\mu})\right]\exp(j\boldsymbol\omega^T\mathbf{x})\mathrm d\mathbf{x}
+\]
+利用特征分解（或 Cholesky 分解）$\mathbf{K}^{-1} = \mathbf{D}\mathbf{D}^T$ 作变量替换 $\mathbf{z} = \mathbf{D}^T(\mathbf{x}-\boldsymbol{\mu})$，雅可比行列式为 $|\det(\mathbf{D}^T)^{-1}| = |\det(\mathbf{D})|^{-1} = [\det(\mathbf{K})]^{1/2}$，恰好消去分母中的 $[\det(\mathbf{K})]^{1/2}$：
+\[
+    \Phi_{\mathbf{X}}(\boldsymbol{\omega}) = \frac{e^{j\boldsymbol{\omega}^T\boldsymbol{\mu}}}{(2\pi)^{n/2}} \int_{-\infty}^{\infty} \exp\!\left(-\frac{1}{2}\bigl[\mathbf{z}^T\mathbf{z} - 2j\boldsymbol{\omega}^T(\mathbf{D}^T)^{-1}\mathbf{z}\bigr]\right)\mathrm{d}\mathbf{z}.
+\]
+在指数中配方并利用 $(\mathbf{D}^T)^{-1}\mathbf{D}^{-1} = \mathbf{K}$，得
+\begin{align*}
+    \Phi_{\mathbf{X}}(\boldsymbol{\omega}) &= \exp\!\left(j\boldsymbol{\omega}^T \boldsymbol{\mu} - \frac{1}{2}\boldsymbol{\omega}^T \mathbf{K} \boldsymbol{\omega}\right)
+    \underbrace{\frac{1}{(2\pi)^{n/2}} \int_{-\infty}^{\infty} \exp\!\left(-\frac{1}{2}\norm{\mathbf{z} - j\mathbf{D}^{-1}\boldsymbol{\omega}}^2\right)\mathrm{d}\mathbf{z}}_{=\,1}\\
+    &= \exp\!\left(j\boldsymbol{\omega}^T \boldsymbol{\mu} - \frac{1}{2}\boldsymbol{\omega}^T \mathbf{K} \boldsymbol{\omega}\right).
+\end{align*}
+可见 $\Phi_{\mathbf{X}}(\boldsymbol{\omega})$ 关于 $\boldsymbol{\omega}$ 仍呈多维复高斯形式，这与高斯函数的傅里叶变换仍为高斯函数一致。
+\end{example}
+
+\subsection{参数估计}
+
+\textbf{估计量的基本性质与均值、方差、协方差估计}
+
+设 $\hat{\Theta}_n$ 是基于 $n$ 个观测值对未知参数 $\theta$ 的估计量（由于估计量是随机变量观测样本的函数，其本身也是随机变量）：
+\begin{itemize}
+    \item 无偏性（unbiased）：$\E[\hat{\Theta}_n] = \theta$；偏差（bias）定义为 $|\E[\hat{\Theta}_n] - \theta|$。
+    \item 一致性（consistent）：对任意 $\epsilon > 0$，有 $\lim_{n\to\infty} P[|\hat{\Theta}_n - \theta| > \epsilon] = 0$（可由无偏且 $\var[\hat{\Theta}_n] \to 0$ 结合切比雪夫不等式证得）。
+    \item 最小均方误差（MMSE）：若对任意其他估计量 $\hat{\Theta}'$ 均有 $\E[(\hat{\Theta} - \theta)^2] \le \E[(\hat{\Theta}' - \theta)^2]$，则称 $\hat{\Theta}$ 为 MMSE 估计量，其等价于最小化 $\mathrm{MSE} = \E[(\hat{\Theta} - \theta)^2] = \var[\hat{\Theta}] + (\E[\hat{\Theta}] - \theta)^2$（方差与偏差平方之和）。进一步地，若将备选范围限定在无偏估计量类中，上述条件即给出最小方差无偏估计量（Minimum Variance Unbiased Estimator，MVUE）。
+\end{itemize}
+
+对 $n$ 个 i.i.d. 标量观测 $X_1, \ldots, X_n$（有限方差 $\sigma^2$）或向量观测 $\mathbf{X}_1, \ldots, \mathbf{X}_n$，样本均值（由第 4 章知其无偏且一致，向量情形下对各分量 $\hat{\mu}_j = \frac{1}{n}\sum_{i=1}^n [\mathbf{X}_i]_j$ 逐一成立）、样本方差与样本协方差矩阵均为无偏且一致的估计量：
+\begin{align*}
+    &\hat{\mu} = \frac{1}{n}\sum_{i=1}^{n} X_i, \\
+    &\hat{\sigma}^2 = \frac{1}{n-1}\sum_{i=1}^{n} (X_i - \hat{\mu})^2, \\
+    &\hat{\mathbf{K}} = \frac{1}{n-1}\sum_{i=1}^{n} (\mathbf{X}_i - \hat{\boldsymbol{\mu}})(\mathbf{X}_i - \hat{\boldsymbol{\mu}})^T.
+\end{align*}
+\begin{proof}[样本方差与样本协方差矩阵的无偏性与一致性]\;
+\\[5pt]
+\textbf{（1）样本方差的无偏性}：展开求和项并利用独立性 $\E[X_i X_j] = \mu^2$（$i \ne j$）及 $\E[\hat{\mu}^2] = \frac{\sigma^2}{n} + \mu^2$：
+\[
+    \E\!\left[\sum_{i=1}^{n} (X_i - \hat{\mu})^2\right]
+    = \sum_{i=1}^{n} \left\{\left(1 - \frac{2}{n}\right)(\sigma^2 + \mu^2) - \frac{2(n-1)}{n}\mu^2 + \frac{\sigma^2}{n} + \mu^2\right\}
+    = (n - 1)\sigma^2,
+\]
+故除以 $n - 1$ 使其无偏。
+\\[5pt]
+\textbf{（2）样本方差的一致性}：记 $\hat{\Theta}_n = \hat{\sigma}^2$，展开其方差得
+\begin{align*}
+    \var(\hat{\Theta}_n) &= \E\!\left[\left(\frac{1}{n-1}\sum_{i=1}^{n}(X_i - \hat{\mu})^2 - \sigma^2\right)^2\right] \\
+    &= \E\!\left[\frac{1}{(n-1)^2}\left\{\sum_{i=1}^{n}(X_i - \hat{\mu})^4 + \sum_{i=1}^{n}\sum_{j=1,\,j\ne i}^{n}(X_i - \hat{\mu})^2(X_j - \hat{\mu})^2\right\}\right] \\
+    &+ \E\!\left[\sigma^4 - \frac{2\sigma^2}{n-1}\sum_{i=1}^{n}(X_i - \hat{\mu})^2\right].
+\end{align*}
+当 $n \gg 1$ 时有 $\hat{\mu} \approx \mu$，记四阶中心矩 $m_4 = \E[(X_i - \mu)^4]$，则
+\[
+    \var(\hat{\Theta}_n) \approx \frac{n m_4}{(n-1)^2} + \frac{n(n-1)\sigma^4}{(n-1)^2} + \sigma^4 - \frac{2n\sigma^4}{n-1} \approx \frac{m_4}{n}.
+\]
+由切比雪夫不等式即得
+\[
+P[|\hat{\Theta}_n - \sigma^2| > \epsilon] \le \frac{\var(\hat{\Theta}_n)}{\epsilon^2} \approx \frac{m_4}{n\epsilon^2} \xrightarrow{n\to\infty} 0.
+\]
+\textbf{（3）样本协方差矩阵的无偏性}：对角元素 $\hat{K}_{jj} = \frac{1}{n-1}\sum_{i=1}^n ([\mathbf{X}_i]_j - \hat{\mu}_j)^2$ 由标量情形直接为 $\sigma_j^2$ 的无偏估计。对非对角元素（$l \ne m$），考虑 $X_l + X_m$ 的方差：
+\[
+    \E\bigl[\{(X_l - \mu_l) + (X_m - \mu_m)\}^2\bigr] = \sigma_l^2 + \sigma_m^2 + 2\E[(X_l - \mu_l)(X_m - \mu_m)],
+\]
+其无偏估计量可展开为
+\begin{align*}
+    S_{lm} &= \frac{1}{n-1}\sum_{i=1}^{n}\bigl\{([\mathbf{X}_i]_l - \hat{\mu}_l) + ([\mathbf{X}_i]_m - \hat{\mu}_m)\bigr\}^2\\
+    &= \hat{K}_{ll} + \hat{K}_{mm} + \frac{2}{n-1}\sum_{i=1}^{n}([\mathbf{X}_i]_l - \hat{\mu}_l)([\mathbf{X}_i]_m - \hat{\mu}_m).
+\end{align*}
+由于前两项 $\hat{K}_{ll}, \hat{K}_{mm}$ 分别为 $\sigma_l^2, \sigma_m^2$ 的无偏估计，故交叉项 $\hat{K}_{lm} = \frac{1}{n-1}\sum_{i=1}^n ([\mathbf{X}_i]_l - \hat{\mu}_l)([\mathbf{X}_i]_m - \hat{\mu}_m)$ 为 $K_{lm} = \E[(X_l - \mu_l)(X_m - \mu_m)]$ 的无偏估计。同理亦可证 $\hat{\mathbf{K}}$ 是一致估计量。
+\end{proof}
+
+上述样本估计量在无偏性与一致性方面均表现良好，但从其他准则（如均方误差）来看未必是“最优”的，如下例所示。
+
+\begin{example}[偏差-方差权衡，bias-variance tradeoff]
+设 $\E[X_i] = \mu$、$\var[X_i] = \sigma^2$，考虑对样本均值作缩放的新估计量 $\hat{\Theta} = a\hat{\mu}$，其均方误差为
+\[
+    \mathrm{MSE} = \E[(\hat{\Theta} - \mu)^2] = \var[\hat{\Theta}] + (\E[\hat{\Theta}] - \mu)^2
+    = a^2\var[\hat{\mu}] + (a\mu - \mu)^2 = a^2\frac{\sigma^2}{n} + (a-1)^2\mu^2.
+\]
+对 $a$ 求导置零得最优系数 $a_o = \frac{\mu^2}{(\sigma^2/n) + \mu^2} = \frac{n}{(\sigma^2/\mu^2) + n}$。当 $n \to \infty$ 时，$a_o \to 1$，估计量渐近无偏；但在有限样本 $n$ 下，$a_o < 1$，MMSE 估计量是有偏的。这表明可以通过牺牲微小偏差换取方差的降低（偏差-方差权衡）。然而，该最优系数依赖未知参数 $\mu$（或至少依赖比值 $\sigma/\mu$），因此在实际中无法直接实现。
+\end{example}
+
+\textbf{最大似然估计}
+
+似然函数定义为将观测数据的联合密度视为未知参数 $\theta$ 的函数 $L(\theta) = f_{\mathbf{X}}(x_1, \ldots, x_n \vert \theta)$，最大似然估计（MLE）即求使 $L(\theta)$（或对数似然 $\ln L(\theta)$）最大化的 $\hat{\theta}$。
+
+\begin{example}[伯努利分布参数的 MLE]
+对 $n$ 个 i.i.d. 伯努利观测 $x_1, \ldots, x_n \in \{0, 1\}$，单个观测的概率质量函数（PMF）为 $f_X(x \vert p) = p^x(1-p)^{1-x}$，似然函数为
+\[
+L(p) = \prod_{i=1}^n p^{x_i}(1-p)^{1-x_i} = p^{\sum x_i}(1-p)^{n - \sum x_i}.
+\]
+令 $\mathrm{d}L(p)/\mathrm{d}p = 0$ 得极值点 $p = 0, 1$ 及 $\hat{p}_{\mathrm{ML}} = \dfrac{1}{n}\sum_{i=1}^n x_i$（最大值点）。
+\end{example}
+
+\begin{example}[均匀分布 $U(0, \theta)$ 参数的 MLE]
+当 $0 < x_1, \ldots, x_n \le \theta$ 时，似然函数为
+\[
+L(\theta) = \theta^{-n}
+\]
+否则为 $0$。为使 $L(\theta)$ 最大，$\theta$ 应取最小可行值，故 $\hat{\theta}_{\mathrm{ML}} = \max\{x_1, \ldots, x_n\}$。
+\end{example}
+
+\begin{example}[高斯分布 $\mathcal{N}(\mu, \sigma^2)$ 参数的 MLE]
+写出对数似然函数：
+\[
+    \tilde{L}(\mu, \sigma^2) = \ln L(\mu, \sigma^2) = -\frac{n}{2}\ln(2\pi) - n\ln\sigma - \frac{1}{2\sigma^2}\sum_{i=1}^{n}(x_i - \mu)^2.
+\]
+令 $\frac{\partial \tilde{L}}{\partial \mu} = 0$ 与 $\frac{\partial \tilde{L}}{\partial \sigma} = 0$，得
+\[
+    \sum_{i=1}^{n}(x_i - \mu) = 0, \qquad -\frac{n}{\sigma} + \frac{1}{\sigma^3}\sum_{i=1}^{n}(x_i - \mu)^2 = 0,
+\]
+解得
+\[
+    \hat{\mu}_{\mathrm{ML}} = \frac{1}{n}\sum_{i=1}^{n} x_i, \quad
+    \hat{\sigma}^2_{\mathrm{ML}} = \frac{1}{n}\sum_{i=1}^{n} (x_i - \hat{\mu}_{\mathrm{ML}})^2.
+\]
+可见高斯假设下样本均值即 MLE，而 MLE 样本方差是有偏的。
+\end{example}
+
+\textbf{线性最小二乘估计（Linear Least Squares Estimation）}
+
+考虑线性观测模型 $\mathbf{y} = \mathbf{H}\boldsymbol{\theta} + \mathbf{n}$，其中 $\mathbf{y} \in \R^n$ 为观测向量，$\mathbf{H} \in \R^{n \times k}$（$n > k$）为已知模型矩阵，$\boldsymbol{\theta} \in \R^k$ 为待估参数向量，$\mathbf{n}$ 为噪声。展开残差平方和：
+\[
+    S(\boldsymbol{\theta}) = \norm{\mathbf{y} - \mathbf{H}\boldsymbol{\theta}}^2 = (\mathbf{y} - \mathbf{H}\boldsymbol{\theta})^T(\mathbf{y} - \mathbf{H}\boldsymbol{\theta}) = \mathbf{y}^T\mathbf{y} - \boldsymbol{\theta}^T\mathbf{H}^T\mathbf{y} - \mathbf{y}^T\mathbf{H}\boldsymbol{\theta} + \boldsymbol{\theta}^T\mathbf{H}^T\mathbf{H}\boldsymbol{\theta}.
+\]
+利用矩阵求导公式 $\frac{\mathrm{d}(\mathbf{x}^T\mathbf{A}\mathbf{x})}{\mathrm{d}\mathbf{x}} = (\mathbf{A}+\mathbf{A}^T)\mathbf{x}$ 与 $\frac{\mathrm{d}(\mathbf{y}^T\mathbf{A}\mathbf{x})}{\mathrm{d}\mathbf{x}} = \frac{\mathrm{d}(\mathbf{x}^T\mathbf{A}^T\mathbf{y})}{\mathrm{d}\mathbf{x}} = \mathbf{A}^T\mathbf{y}$，令
+\[
+\frac{\mathrm{d}S}{\mathrm{d}\boldsymbol{\theta}} = -2\mathbf{H}^T\mathbf{y} + 2\mathbf{H}^T\mathbf{H}\boldsymbol{\theta} = \mathbf{0},
+\]
+得最小二乘估计：
+\[
+    \hat{\boldsymbol{\theta}}_{\mathrm{LS}} = (\mathbf{H}^T \mathbf{H})^{-1} \mathbf{H}^T \mathbf{y}.
+\]
+\begin{proof}[二次型求导的分量验证]
+记 $\frac{\mathrm{d}(\mathbf{x}^T\mathbf{A}\mathbf{x})}{\mathrm{d}\mathbf{x}} = \bigl[\frac{\partial(\mathbf{x}^T\mathbf{A}\mathbf{x})}{\partial x_1}, \ldots, \frac{\partial(\mathbf{x}^T\mathbf{A}\mathbf{x})}{\partial x_k}\bigr]^T$。以第一分量 $x_1$ 为例：
+\begin{align*}
+    \frac{\partial(\mathbf{x}^T\mathbf{A}\mathbf{x})}{\partial x_1}
+    &= \frac{\partial}{\partial x_1}\left(x_1 A_{11} x_1 + \sum_{j \ne 1} x_1 A_{1j} x_j + \sum_{i \ne 1} x_i A_{i1} x_1 + \sum_{i \ne 1}\sum_{j \ne 1} x_i A_{ij} x_j\right) \\
+    &= 2x_1 A_{11} + \sum_{j \ne 1} A_{1j} x_j + \sum_{i \ne 1} x_i A_{i1}
+    = \sum_j A_{1j} x_j + \sum_i x_i A_{i1}
+    = \mathbf{A}_{1,:}\mathbf{x} + [\mathbf{A}^T]_{1,:}\mathbf{x},
+\end{align*}
+同理对所有分量均成立，从而 $\frac{\mathrm{d}(\mathbf{x}^T\mathbf{A}\mathbf{x})}{\mathrm{d}\mathbf{x}} = (\mathbf{A} + \mathbf{A}^T)\mathbf{x}$。
+\end{proof}
+\begin{example}
+观测方程
+\[
+\begin{cases}
+    6.2 = 3\theta + n_1,\\
+    7.8 = 4\theta + n_2,\\
+    2.2 = \theta + n_3
+\end{cases}
+\]
+有 $\mathbf{H} = [3, 4, 1]^T$，$\mathbf{y} = [6.2, 7.8, 2.2]^T$，则 $\mathbf{H}^T\mathbf{H} = 26$，$\mathbf{H}^T\mathbf{y} = 52$，得 $\hat{\theta}_{\mathrm{LS}} = 52/26 = 2$。
+\end{example}

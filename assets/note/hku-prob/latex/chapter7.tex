@@ -1,0 +1,338 @@
+\section{随机过程}
+
+\subsection{基本定义与二阶矩函数}
+
+\begin{definition}[随机过程，Random Process]
+对随机序列而言，时间轴是离散的；当时间轴变为不可数的连续实数 $-\infty < t < \infty$ 时，即得到\textbf{随机过程}。形式上，随机过程是从样本空间 $\Omega$ 到连续时间函数空间的映射 $X(t, \zeta)$（$-\infty < t < \infty$）。固定样本点 $\zeta$ 时，$X(t, \zeta)$ 是一条普通的确定性时间函数（样本函数）；固定时刻 $t$ 时，$X(t, \zeta)$ 是一个随机变量。
+\end{definition}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.58\linewidth]{figs/ch7_ensemble.png}
+    % \caption{连续时间随机过程 $X(t, \zeta)$ 的样本集示意}
+\end{figure}
+
+\begin{example}
+常见随机过程有：
+\begin{enumerate}
+    \item $X(t, \zeta) = X(\zeta) f(t)$（可分离随机过程）与 $X(t, \zeta) = A(\zeta)\sin(\omega_0 t + \Theta(\zeta))$ 均为随机过程。
+    \item 设 $X[n]$ 与 $T[n]$ 为随机序列，$p_n(t)$ 为确定性波形，则 $X(t) = \sum_n X[n] p_n(t - T[n])$ 为随机过程。特别地，若 $p_n(t)$ 为理想单位阶跃函数，则称 $X(t)$ 为跳跃过程（jump process），其中 $T[n]$ 表示到达时刻，$X[n]$ 表示每次跳跃的幅度。
+\end{enumerate}
+\end{example}
+
+与随机序列类似，一阶与二阶矩函数在实际应用中起着核心作用：
+\begin{itemize}
+    \item 均值函数：$\mu_X(t) = \E[X(t)]$；
+    \item 自相关函数：$R_{XX}(t_1, t_2) = \E[X(t_1) X^*(t_2)]$；
+    \item 自协方差函数：$K_{XX}(t_1, t_2) = \E\bigl[(X(t_1) - \mu_X(t_1))(X(t_2) - \mu_X(t_2))^*\bigr] = R_{XX}(t_1, t_2) - \mu_X(t_1)\mu_X^*(t_2)$；
+    \item 方差函数：$\sigma_X^2(t) = K_{XX}(t, t)$；
+    \item 平均功率函数：$\E[|X(t)|^2] = R_{XX}(t, t)$。
+\end{itemize}
+与离散情形相同，$R_{XX}(t_1, t_2)$ 与 $K_{XX}(t_1, t_2)$ 均满足：
+\begin{enumerate}
+    \item 共轭对称性：$R_{XX}(t_1, t_2) = R_{XX}^*(t_2, t_1)$，$K_{XX}(t_1, t_2) = K_{XX}^*(t_2, t_1)$；
+    \item 半正定性：对所有 $N > 0$、所有 $t_1 < \cdots < t_N$ 及复常数 $a_1, \ldots, a_N$，有 $\sum\limits_{i=1}^N \sum\limits_{j=1}^N a_i a_j^* R_{XX}(t_i, t_j) \ge 0$（对 $K_{XX}$ 亦然）；
+    \item 对角占优性：对所有 $t, s$，有 $|R_{XX}(t, s)| \le \sqrt{R_{XX}(t, t)R_{XX}(s, s)}$（对 $K_{XX}$ 亦然，可由 Cauchy--Schwarz 不等式证得）。
+\end{enumerate}
+
+\begin{example}[随机相位正弦波]
+设 $X(t) = A\sin(\omega_0 t + \Theta)$，其中 $A$ 与 $\Theta$ 为相互独立的实值随机变量，且 $\Theta \sim U[-\pi, \pi]$。均值函数为
+\[
+    \mu_X(t) = \E[A\sin(\omega_0 t + \Theta)] = \E[A]\,\E[\sin(\omega_0 t + \Theta)] = \mu_A \cdot \frac{1}{2\pi}\int_{-\pi}^{\pi} \sin(\omega_0 t + \theta)\,\mathrm{d}\theta = 0.
+\]
+利用积化和差公式计算自相关函数：
+\begin{align*}
+    R_{XX}(t_1, t_2) &= \E[A^2]\,\E\bigl[\sin(\omega_0 t_1 + \Theta)\sin(\omega_0 t_2 + \Theta)\bigr] \\
+    &= \E[A^2]\cdot\frac{1}{2}\Bigl\{\E\bigl[\cos(\omega_0(t_1 - t_2))\bigr] - \underbrace{\E\bigl[\cos(\omega_0(t_1 + t_2) + 2\Theta)\bigr]}_{=\,0}\Bigr\} \\
+    &= \frac{1}{2}\E[A^2]\cos\bigl(\omega_0(t_1 - t_2)\bigr).
+\end{align*}
+\end{example}
+
+\subsection{三种典型随机过程}
+
+教材中共详述了 7 种重要随机过程，本节重点讨论其中 3 种：泊松计数过程、随机电报信号与二进制相移键控（BPSK）。
+
+\textbf{泊松计数过程（Poisson Counting Process）}
+
+定义 $N(t) = \sum_{n=1}^{\infty} u(t - T[n])$，其中 $u(t)$ 为单位阶跃函数，$T[n]$ 为第 6 章讨论的第 $n$ 次到达时刻。当到达间隔 $\tau[n] \overset{\text{i.i.d.}}{\sim} \mathrm{Exp}(\lambda)$（$f_\tau(t) = \lambda e^{-\lambda t} u(t)$）时，$T[n]$ 服从非平稳一阶 Erlang 分布：
+\[
+f_T(t; n) = \frac{(\lambda t)^{n-1}}{(n-1)!}\lambda e^{-\lambda t} u(t),\quad n \ge 1
+\]
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.3\linewidth]{figs/ch7_poisson.png}
+    % \caption{泊松计数过程 $N(t)$ 的一条样本路径}
+\end{figure}
+
+利用 $T[n]$ 与 $\tau[n+1]$ 的独立性及 $t \ge 0$，推导 $N(t)$ 的一阶分布：
+\begin{align*}
+    P\{N(t) = n\} &= P\{T[n] \le t,\, T[n+1] > t\} = P\{T[n] \le t,\, \tau[n+1] > t - T[n]\} \\
+    &= \int_{0}^{t}\int_{t-\alpha}^{\infty} f_{T[n], \tau[n+1]}(\alpha, \beta)\,\mathrm{d}\beta\,\mathrm{d}\alpha
+    = \int_{0}^{t} f_T(\alpha; n) \left(\int_{t-\alpha}^{\infty} \lambda e^{-\lambda\beta}\,\mathrm{d}\beta\right)\mathrm{d}\alpha \cdot u(t) \\
+    &= \frac{\lambda^n e^{-\lambda t}}{(n-1)!} \int_{0}^{t} \alpha^{n-1}\,\mathrm{d}\alpha \cdot u(t) = \frac{(\lambda t)^n}{n!} e^{-\lambda t} u(t).
+\end{align*}
+可见 $N(t)$ 的一阶 PMF $P_N(n; t) = \frac{(\lambda t)^n}{n!}e^{-\lambda t}u(t)$ 是均值为 $\lambda t$ 的泊松分布。
+\begin{itemize}
+    \item \textbf{独立平稳增量}：由于到达时刻序列 $T[n]$ 具有独立增量，可证 $N(t)$ 同样具有独立增量；因此区间 $(t_a, t_b]$ 内发生 $n$ 次到达的概率与等长区间 $(0, t_b - t_a]$ 内相同：
+    \[
+        P[N(t_b) - N(t_a) = n] = P[N(t_b - t_a) = n] = \frac{[\lambda(t_b - t_a)]^n}{n!} e^{-\lambda(t_b - t_a)}.
+    \]
+    \item \textbf{二阶联合 PMF}：对 $t_2 > t_1$ 与 $n_2 \ge n_1$，利用独立增量可得
+    \begin{align*}
+        P_N(n_1, n_2; t_1, t_2) &= P[N(t_1) = n_1]\,P[N(t_2) - N(t_1) = n_2 - n_1] \\
+        &= \frac{(\lambda t_1)^{n_1}}{n_1!}e^{-\lambda t_1} \cdot \frac{[\lambda(t_2 - t_1)]^{n_2 - n_1}}{(n_2 - n_1)!}e^{-\lambda(t_2 - t_1)} \\
+        &= \frac{\lambda^{n_2} t_1^{n_1}(t_2 - t_1)^{n_2 - n_1}}{n_1!(n_2 - n_1)!}e^{-\lambda t_2}.
+    \end{align*}
+    \item \textbf{自相关与自协方差}：先设 $t_2 \ge t_1$，拆分 $N(t_2) = N(t_1) + [N(t_2) - N(t_1)]$ 并利用增量独立性：
+    \begin{align*}
+        \E[N(t_2) N(t_1)] &= \E[N^2(t_1)] + \E[N(t_2) - N(t_1)]\,\E[N(t_1)]\\
+        &= (\lambda t_1 + \lambda^2 t_1^2) + \lambda(t_2 - t_1)\lambda t_1 \\
+        &= \lambda t_1 + \lambda^2 t_1 t_2.
+    \end{align*}
+    当 $t_2 < t_1$ 时，只需交换 $t_1$ 与 $t_2$ 的位置即得 $\E[N(t_1)N(t_2)] = \lambda t_2 + \lambda^2 t_1 t_2$。合并两种情形，对任意 $t_1, t_2$ 有：
+    \begin{align*}
+        &R_{NN}(t_1, t_2) = \lambda \min(t_1, t_2) + \lambda^2 t_1 t_2, \\
+        &K_{NN}(t_1, t_2) = R_{NN}(t_1, t_2) - (\lambda t_1)(\lambda t_2) = \lambda \min(t_1, t_2).
+    \end{align*}
+\end{itemize}
+
+\textbf{随机电报信号（Random Telegraph Signal, RTS）}
+
+设信号 $X(t)$（$t > 0$）在 $+a$ 与 $-a$ 间切换，初始状态 $X(0) = \pm a$ 等概率，第 $n$ 次切换时刻为 $T[n] = \sum_{k=1}^n \tau[k]$，到达间隔 $\tau[n]$ 为 i.i.d. 平稳随机序列，在长度 $\delta$ 秒内过零跳变次数服从参数为 $\lambda\delta$ 的泊松分布：
+\[
+    P(\text{$\delta$ 秒内过零次数} = k) = e^{-\lambda\delta}\frac{(\lambda\delta)^k}{k!}.
+\]
+由对称性必有 $P_X(a) = P_X(-a) = 1/2$ 及 $\mu_X(t) = 0$。对 $\delta = t_2 - t_1 \ge 0$，展开四项联合概率并化为条件概率：
+\begin{align*}
+    R_{XX}(t_1, t_2) &= a^2 P_X(a, a) + (-a)^2 P_X(-a, -a) + a(-a) P_X(a, -a) + (-a)a P_X(-a, a) \\
+    &= \frac{1}{2}a^2\bigl\{P_X(a\vert a) + P_X(-a\vert -a) - P_X(-a\vert a) - P_X(a\vert -a)\bigr\} \\
+    &= a^2\bigl(P[\text{偶数次跳变}] - P[\text{奇数次跳变}]\bigr) \\
+    &= a^2\left(\sum_{\text{even } k \ge 0} e^{-\lambda\delta}\frac{(\lambda\delta)^k}{k!} - \sum_{\text{odd } k \ge 1} e^{-\lambda\delta}\frac{(\lambda\delta)^k}{k!}\right) \\
+    &= a^2 e^{-\lambda\delta} \sum_{k=0}^{\infty} \frac{(-\lambda\delta)^k}{k!} = a^2 e^{-2\lambda(t_2 - t_1)},
+\end{align*}
+其中倒数第二步用到了指数函数的泰勒展开 $e^x = \sum_{n \ge 0} \frac{x^n}{n!}$。交换 $t_1, t_2$ 得 $R_{XX}(t_2, t_1) = a^2 e^{-2\lambda(t_1 - t_2)}$（$t_1 \ge t_2$），由实值过程自相关函数的对称性 $R_{XX}(t_1, t_2) = R_{XX}(t_2, t_1)$ 得 $R_{XX}(t_1, t_2) = a^2 e^{-2\lambda|\delta|}$。
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{figs/ch7_rts.png}
+        % \caption{随机电报信号（RTS）波形示意}
+    \end{minipage}\hfill
+    \begin{minipage}{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{figs/ch7_rts_corr.png}
+        % \caption{RTS 的自相关函数 $R_{XX}(t_1, t_2) = a^2 e^{-2\lambda|\delta|}$}
+    \end{minipage}
+\end{figure}
+
+\textbf{数字调制：二进制相移键控（BPSK）}
+
+在数字通信中，一种简单的传输方式是将二进制数据调制到载波的相位上。设随机二进制序列 $B[n] \in \{1, -1\}$ 等概率独立取值，符号周期为 $T$，定义相位 $\Theta_a(t) = B[k]\cdot\pi/2$（$kT \le t < (k+1)T$），调制信号为 $X(t) = \cos(2\pi f_c t + \Theta_a(t))$。引入同相与正交基脉冲
+\[
+    s_I(t) = \begin{cases} \cos(2\pi f_c t), & 0 \le t \le T, \\ 0, & \text{otherwise}, \end{cases} \qquad
+    s_Q(t) = \begin{cases} \sin(2\pi f_c t), & 0 \le t \le T, \\ 0, & \text{otherwise}, \end{cases}
+\]
+利用三角展开得
+\begin{align*}
+    X(t) &= \cos(\Theta_a(t))\cos(2\pi f_c t) - \sin(\Theta_a(t))\sin(2\pi f_c t) \\
+    &= \sum_{k=-\infty}^{\infty} \cos\!\left(B[k]\frac{\pi}{2}\right) s_I(t - kT) - \sum_{k=-\infty}^{\infty} \sin\!\left(B[k]\frac{\pi}{2}\right) s_Q(t - kT) \\
+    &= -\sum_{k=-\infty}^{\infty} \sin\!\left(B[k]\frac{\pi}{2}\right) s_Q(t - kT),
+\end{align*}
+其中利用了 $\cos(B[k]\pi/2) = 0$。由 $\E[\sin(B[k]\pi/2)] = 0$ 得 $\mu_X(t) = 0$。记 $\Theta[k] = B[k]\pi/2$，利用 $\sin^2(x) = \frac{1}{2} - \frac{1}{2}\cos(2x)$ 及不同码元独立性，有
+\[
+    \E\{\sin\Theta[k]\sin\Theta[l]\} = \begin{cases}
+        \E\{\sin\Theta[k]\}\,\E\{\sin\Theta[l]\} = 0, & k \ne l, \\
+        \E\{\sin^2\Theta[k]\} = 1, & k = l.
+    \end{cases}
+\]
+因此自相关函数化简为
+\[
+    R_{XX}(t_1, t_2) = \sum_{k=-\infty}^{\infty} s_Q(t_1 - kT) s_Q(t_2 - kT).
+\]
+由于 $s_Q$ 的支集宽度仅为 $T$，第一项仅在 $k = \lfloor t_1/T \rfloor$ 时非零，第二项仅在 $k = \lfloor t_2/T \rfloor$ 时非零；若 $t_1, t_2$ 不在同一符号周期内则乘积为零。故
+\[
+    R_{XX}(t_1, t_2) = \begin{cases}
+        s_Q(t_1 \bmod T)\, s_Q(t_2 \bmod T), & \lfloor t_1/T \rfloor = \lfloor t_2/T \rfloor, \\
+        0, & \text{otherwise}.
+    \end{cases}
+\]
+
+\subsection{线性系统与随机过程的分类}
+
+\begin{definition}[连续时间线性系统]
+设 $x_1(t), x_2(t)$ 为两个确定性时间函数，$a_1, a_2$ 为两个标量常数。若系统算子 $L$ 满足
+\[
+    L\{a_1 x_1(t) + a_2 x_2(t)\} = a_1 L\{x_1(t)\} + a_2 L\{x_2(t)\},
+\]
+则称系统 $L$ 是线性的。
+\end{definition}
+
+\begin{theorem}[线性系统的输出均值]
+设随机过程 $X(t)$ 为线性系统 $L$ 的输入，输出过程为 $Y(t) = L\{X(t)\}$，则输出均值函数为
+\[
+    \E[Y(t)] = \E[L\{X(t)\}] = L\{\E[X(t)]\} = L\{\mu_X(t)\}.
+\]
+\end{theorem}
+
+\begin{theorem}[线性系统的输入输出相关函数]
+设 $X(t)$ 与 $Y(t)$ 为线性算子 $L$ 的输入与输出随机过程，则
+\[
+    R_{XY}(t_1, t_2) = L_2^*\{R_{XX}(t_1, t_2)\}, \qquad
+    R_{YY}(t_1, t_2) = L_1\{R_{XY}(t_1, t_2)\}.
+\]
+\end{theorem}
+
+\begin{example}[微分算子]
+设实随机过程 $X(t)$ 满足 $\mu_X(t) = \mu$，$K_{XX}(t, s) = \sigma^2 \cos\omega_0(t - s)$。由于微分算子 $\mathrm{d}(\cdot)/\mathrm{d}t$ 满足线性定义，对 $X'(t) = \mathrm{d}X(t)/\mathrm{d}t$ 有：
+\begin{gather*}
+    \mu_{X'}(t) = \mathrm{d}\E[X(t)]/\mathrm{d}t = \mathrm{d}\mu/\mathrm{d}t = 0 \\
+    K_{X'X'}(t_1, t_2) = \frac{\partial}{\partial t_1}\left(\frac{\partial}{\partial t_2} \sigma^2 \cos\omega_0(t_1 - t_2)\right)
+    = (\omega_0 \sigma)^2 \cos\omega_0(t_1 - t_2).
+\end{gather*}
+\end{example}
+
+\begin{remark}
+在微分算子例中，输出协方差函数只是输入协方差函数的尺度缩放版本（乘以 $\omega_0^2$）。直观上，产生该协方差函数的过程正是前文的随机正弦波 $X(t) = A\sin(\omega_0 t + \Theta)$，对正弦波求导得到的仍是另一条振幅与相位不同的正弦波。
+\end{remark}
+
+\begin{definition}[不相关、正交与独立]
+对两个随机过程 $X, Y$，
+\begin{enumerate}
+    \item[(a)] 若对所有 $t_1, t_2$ 满足 $R_{XY}(t_1, t_2) = \mu_X(t_1)\mu_Y^*(t_2)$，则称 $X, Y$ \textbf{不相关}（uncorrelated）；
+    \item[(b)] 若对所有 $t_1, t_2$ 满足 $R_{XY}(t_1, t_2) = 0$，则称 $X, Y$ \textbf{正交}（orthogonal）；
+    \item[(c)] 若对所有正整数 $n$、所有 $x_i, y_i$ 与所有 $t_1, \ldots, t_n$，其 $n$ 阶联合分布可分解为
+    \[
+        F_{XY}(x_1, y_1, \ldots, x_n, y_n; t_1, \ldots, t_n) = F_X(x_1, \ldots, x_n; t_1, \ldots, t_n) F_Y(y_1, \ldots, y_n; t_1, \ldots, t_n),
+    \]
+    则称 $X, Y$ \textbf{独立}（independent）。
+\end{enumerate}
+若至少有一个随机过程的均值函数恒为零，则“不相关”与“正交”等价。上述概念也可应用于单个随机过程在两个时刻的关系，例如若对所有 $t_1, t_2$ 均有 $R_{XX}(t_1, t_2) = 0$，则称 $X$ 为正交随机过程。
+\end{definition}
+\begin{definition}[严平稳，stationary]
+若对所有时间平移 $T$ 与所有正整数 $n$，$X(t)$ 与 $X(t+T)$ 具有相同的 $n$ 阶联合 CDF：
+\[
+    F_X(x_1, \ldots, x_n; t_1, t_2, \ldots, t_n) = F_X(x_1, \ldots, x_n; t_1+T, t_2+T, \ldots, t_n+T),
+\]
+则称 $X(t)$ 平稳（严平稳）。
+若联合 CDF 可微，则该关系对联合 PDF 同样成立。
+\end{definition}
+\begin{definition}[宽平稳，Wide-Sense Stationary, WSS]
+不直接约束 $n$ 阶联合分布，仅对一、二阶矩提出要求：$\E[X(t)] = \mu_X$ 为常数，且对所有 $-\infty < \tau < \infty$ 满足 $\E[X(t+\tau)X^*(t)] = R_{XX}(\tau)$。
+\end{definition}
+
+\begin{example}[WSS 但非严平稳，以及多谐波推广]
+设 $X(t) = A e^{j2\pi f t}$，其中 $f$ 为已知实常数，$A$ 为零均值、有限平均功率 $\E[A^2]$ 的实随机变量。则
+\[
+    \E[X(t)] = \E[A] e^{j2\pi f t} = 0, \qquad
+    \E[X(t+\tau)X^*(t)] = \E\bigl[A e^{j2\pi f(t+\tau)} A e^{-j2\pi f t}\bigr] = \E[A^2] e^{j2\pi f\tau},
+\]
+故 $X(t)$ 为 WSS；但 $X(0)$ 恒为实数而 $X(1/(4f))$ 恒为纯虚数，一阶分布随时间变化，显然非严平稳。
+
+推广至多谐波叠加：若 $X(t) = \sum_{k=1}^{M} A_k e^{j2\pi f_k t}$，其中 $A_k$ 两两不相关、均值为零且方差为 $\sigma_k^2$，则同样可证其为 WSS，且
+\[
+    \E[X(t)] = 0, \qquad R_{XX}(\tau) = \sum_{k=1}^{M} \sigma_k^2 e^{j2\pi f_k \tau}.
+\]
+\end{example}
+
+\subsection{WSS 过程通过 LTI 系统与功率谱密度（PSD）}
+
+对 WSS 过程，自相关函数满足四条基本性质：
+\begin{enumerate}
+    \item $|R_{XX}(\tau)| \le R_{XX}(0)$（直接由 $\E[|X(t+\tau) - X(t)|^2] \ge 0$ 证得）；
+    \item $|R_{XY}(\tau)| \le \sqrt{R_{XX}(0)R_{YY}(0)}$（由 Schwarz 不等式证得）；
+    \item 共轭对称性：$R_{XX}(\tau) = R_{XX}^*(-\tau)$；
+    \item 半正定性：对所有 $N > 0$ 与所有 $t_1 < t_2 < \cdots < t_N$，有 $\sum_{i=1}^N \sum_{j=1}^N a_i a_j^* R_{XX}(t_i - t_j) \ge 0$。
+\end{enumerate}
+
+当 WSS 过程 $X(t)$ 通过冲激响应为 $h(t)$、频率响应为 $H(\omega)$ 的 LTI 系统时，输出 $Y(t)$ 满足：
+\begin{align*}
+    &\E[Y(t)] = \mu_X \int_{-\infty}^{\infty} h(\tau)\,\mathrm{d}\tau = \mu_X H(0), \\
+    &R_{YX}(\tau) = h(\tau) * R_{XX}(\tau), \qquad R_{YY}(\tau) = h^*(-\tau) * R_{YX}(\tau) = h(\tau) * h^*(-\tau) * R_{XX}(\tau).
+\end{align*}
+
+\begin{example}[WSS 过程通过微分器]
+设 $X(t)$ 为 WSS 过程，均值 $\mu_X(t) = \mu_X$，自相关 $R_{XX}(\tau)$。对微分系统 $Y(t) = \mathrm{d}X(t)/\mathrm{d}t$，其冲激响应 $h(t) = \mathrm{d}\delta(t)/\mathrm{d}t$，则
+\begin{align*}
+    \E[Y(t)] &= \mu_X \mathcal{F}\{h(t)\}\big|_{\omega=0} = \mu_X \cdot j\omega \mathcal{F}\{\delta(t)\}\big|_{\omega=0} = 0, \\
+    R_{YY}(\tau) &= \left\{\frac{\mathrm{d}\delta(\tau)}{\mathrm{d}\tau}\right\} * \left\{\frac{\mathrm{d}\delta(-\tau)}{\mathrm{d}(-\tau)}\right\} * R_{XX}(\tau) = -\frac{\mathrm{d}^2 R_{XX}(\tau)}{\mathrm{d}\tau^2}.
+\end{align*}
+\end{example}
+
+\begin{definition}[连续时间功率谱密度，PSD]
+WSS 过程的功率谱密度定义为其自相关函数的傅里叶变换：
+\[
+    S_{XX}(\omega) = \mathcal{F}\{R_{XX}(\tau)\} = \int_{-\infty}^{\infty} R_{XX}(\tau) e^{-j\omega\tau}\,\mathrm{d}\tau,
+\]
+自相关函数可由 PSD 经逆傅里叶变换（IFT）恢复。PSD 满足以下性质：
+\begin{enumerate}
+    \item 由于 $R_{XX}(\tau)$ 共轭对称，$S_{XX}(\omega)$ 为实值函数；
+    \item 若 $X(t)$ 为实值 WSS 过程，则 $S_{XX}(\omega)$ 为偶函数；
+    \item 非负性：$S_{XX}(\omega) \ge 0$；
+    \item LTI 系统的输入输出 PSD 满足 $S_{YY}(\omega) = |H(\omega)|^2 S_{XX}(\omega)$。
+\end{enumerate}
+\end{definition}
+
+\subsection{周期过程与循环平稳过程}
+
+\begin{definition}[广义周期与广义循环平稳过程]
+若存在 $T > 0$（最小的 $T$ 称为周期）使得对所有 $t$ 满足 $\mu_X(t) = \mu_X(t + T)$：
+\begin{itemize}
+    \item \textbf{广义周期（Wide-Sense Periodic）}：对所有 $t_1, t_2$ 满足 $K_{XX}(t_1, t_2) = K_{XX}(t_1 + T, t_2) = K_{XX}(t_1, t_2 + T)$。此时 $K_{XX}(t_1, t_2)$ 沿 $t_1, t_2$ 两个坐标轴均以 $T$ 为周期重复；可以证明其样本函数以概率 1 周期重复（即除零概率事件集外，对所有 $t$ 有 $X(t) = X(t+T)$）。例如前文 $X(t) = A e^{j2\pi f t}$ 均值为 $0$，$R_{XX}(t_1, t_2) = \E[A^2]e^{j2\pi f(t_1 - t_2)}$，即为周期 $T = 1/f$ 的广义周期过程。
+    \item \textbf{广义循环平稳（Wide-Sense Cyclostationary）}：对所有 $t_1, t_2$ 满足 $K_{XX}(t_1, t_2) = K_{XX}(t_1 + T, t_2 + T)$。循环平稳过程的统计特性具有周期性，但过程本身未必周期；其协方差仅在两个自变量同时平移 $T$（沿对角线方向）时不变，如前文 BPSK 信号（均值为 $0$ 且协方差沿对角线周期重复）。
+\end{itemize}
+\end{definition}
+
+在通信系统中，循环平稳性常源于按符号速率重复的调制波形；在信号处理中，平稳随机序列经滤波器组分析与综合后也会产生循环平稳性。
+
+\begin{remark}[周期/循环平稳与 WSS 的关系]
+广义周期过程与广义循环平稳过程一般都\textbf{未必是 WSS}，因为其均值可能随时间周期变化且协方差仍依赖于 $(t_1, t_2)$。
+\begin{itemize}
+    \item 对广义周期过程，若同时满足 WSS，则其协方差函数沿所有 $45^\circ$ 直线恒为常数，同时沿 $t_1, t_2$ 两轴方向仍保持周期性；
+    \item 对循环平稳过程，其 WSS 版本即退化为普通的 WSS 过程；在许多实际应用中，可通过引入随机起始相位/时间将循环平稳过程转化为平稳过程进行分析。
+\end{itemize}
+\end{remark}
+
+\begin{figure}[H]
+    \centering
+    \hfill
+    \begin{minipage}{0.4\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{figs/ch7_periodic.png}
+        % \caption{广义周期过程的二维协方差周期结构}
+    \end{minipage}\hfill
+    \begin{minipage}{0.4\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{figs/ch7_cyclostationary.png}
+        % \caption{广义循环平稳过程的对角平移不变结构}
+    \end{minipage}
+    \hfill
+\end{figure}
+
+\begin{example}[随机起始时间化 BPSK 为 WSS 及其 PSD]
+BPSK 信号是循环平稳而非 WSS 过程。但在许多实际情形下，调制过程在任意随机起始时刻 $T_0$ 启动，且 $T_0$ 独立于 $\Theta_a(t)$、均匀分布于 $[0, T]$，即 $\tilde{X}(t) = X(t + T_0) = \cos\bigl(2\pi f_c(t + T_0) + \Theta_a(t + T_0)\bigr)$。对 $T_0$ 取平均后，平均均值仍为 $0$，平均自相关函数为
+\begin{align*}
+    R_{\tilde{X}\tilde{X}}(t_1 + \tau, t_1) &= \E_{T_0}\Bigl[\E\bigl[X(t_1 + \tau + T_0)X(t_1 + T_0)\bigr]\Bigr] \\
+    &= \frac{1}{T}\int_0^T R_{XX}(t_1 + \tau + \alpha, t_1 + \alpha)\,\mathrm{d}\alpha \\
+    &= \frac{1}{T}\int_0^T \sum_{k=-\infty}^{\infty} s_Q(t_1+\tau+\alpha-kT) s_Q(t_1+\alpha-kT)\,\mathrm{d}\alpha \\
+    &= \frac{1}{T}\int_{-\infty}^{\infty} s_Q(t_1+\alpha+\tau) s_Q(t_1+\alpha)\,\mathrm{d}\alpha
+    = \frac{1}{T} s_Q(\tau) * s_Q(-\tau),
+\end{align*}
+仅依赖于时移 $\tau$，故 $\tilde{X}(t)$ 为 WSS 过程，其 PSD 为 $S_{\tilde{X}\tilde{X}}(\omega) = \mathcal{F}\{R_{\tilde{X}\tilde{X}}(\tau)\} = \frac{1}{T}|\mathcal{F}\{s_Q(\tau)\}|^2$。将 $s_Q(t)$ 写为 $\sin(2\pi f_c t)$ 与矩形窗 $w(t)$（$0 \le t \le T$ 上为 1，其余为 0）的乘积，频域卷积得：
+\begin{align*}
+    \mathcal{F}\{s_Q(\tau)\} &= \mathcal{F}\{\sin(2\pi f_c \tau)\} * \mathcal{F}\{w(\tau)\} \\
+    &= \frac{1}{2j}\bigl[\delta(\omega - 2\pi f_c) - \delta(\omega + 2\pi f_c)\bigr] * \left[T\frac{\sin(\omega T/2)}{\omega T/2} e^{-j\omega T/2}\right] \\
+    &= \frac{T}{2j}\frac{\sin\bigl((\omega - 2\pi f_c)T/2\bigr)}{(\omega - 2\pi f_c)T/2} e^{-j(\omega - 2\pi f_c)T/2} - \frac{T}{2j}\frac{\sin\bigl((\omega + 2\pi f_c)T/2\bigr)}{(\omega + 2\pi f_c)T/2} e^{-j(\omega + 2\pi f_c)T/2}.
+\end{align*}
+取模平方，并注意到两项分别占据正负载频带、交叉项近似为零，得
+\[
+    S_{\tilde{X}\tilde{X}}(\omega) \approx \frac{T}{4}\left\{\left[\frac{\sin\bigl((\omega - 2\pi f_c)T/2\bigr)}{(\omega - 2\pi f_c)T/2}\right]^2 + \left[\frac{\sin\bigl((\omega + 2\pi f_c)T/2\bigr)}{(\omega + 2\pi f_c)T/2}\right]^2\right\}.
+\]
+如下图所示，当数据速率相对载频 $f_c$ 较高时（左，$f_c = 2.5, T = 0.5$），频谱主瓣较宽、旁瓣较显著；当数据速率相对 $f_c$ 较慢时（右，$f_c = 3, T = 5$），能量高度集中在 $\pm 2\pi f_c$ 附近的极窄频带内。
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.84\linewidth]{figs/ch7_bpsk_psd.png}
+    % \caption{高速率（左，$T=0.5$）与低速率（右，$T=5$）下 BPSK 信号的功率谱密度对比}
+\end{figure}
+\end{example}

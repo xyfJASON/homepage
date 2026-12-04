@@ -1,0 +1,410 @@
+\section{随机变量的函数}
+
+\subsection{一维随机变量函数 \texorpdfstring{$Y = g(X)$}{Y = g(X)}}
+
+已知随机变量 $X$ 的概率密度 $f_X(x)$ 与映射规则 $Y = g(X)$，求 $Y$ 的分布或密度。核心问题是：对给定的 $y$，在 $X$ 的值域 $R_X$ 中找到点集 $C(y)$ 使得
+\[
+    P[Y \le y] = P[X \in C(y)].
+\]
+
+\begin{example}
+设 $X \sim \mathcal{N}(1, 1)$，定义 $Y = 1$（$X \ge 1/2$），$Y = 0$（$X < 1/2$）。先计算离散概率：
+\begin{gather*}
+    P[Y = 0] = P[X < 0.5] = \frac{1}{\sqrt{2\pi}} \int_{-\infty}^{0.5} e^{-(x-1)^2/2}\,\mathrm{d}x \approx 0.31, \\
+    P[Y = 1] = 1 - P[Y = 0] \approx 0.69.
+\end{gather*}
+利用冲激函数可将 $Y$ 的广义 pdf 写为 $f_Y(y) = 0.31\delta(y) + 0.69\delta(y-1)$。
+\end{example}
+
+\textbf{通过 CDF 求解 $f_Y(y)$}
+
+\begin{example}[线性变换]
+对连续随机变量 $X$，设 $Y = aX + b$，则：
+\begin{itemize}
+    \item 当 $a > 0$ 时，$\{Y \le y\} = \{aX + b \le y\} = \{X \le (y-b)/a\}$，故
+    \[
+        F_Y(y) = F_X\!\left(\frac{y-b}{a}\right), \qquad
+        f_Y(y) = \frac{\mathrm{d}F_Y(y)}{\mathrm{d}y} = \frac{1}{a} f_X\!\left(\frac{y-b}{a}\right).
+    \]
+    \item 当 $a < 0$ 时，$\{Y \le y\} = \{X \ge (y-b)/a\}$，故
+    \[
+        F_Y(y) = 1 - F_X\!\left(\frac{y-b}{a}\right), \qquad
+        f_Y(y) = -\frac{1}{a} f_X\!\left(\frac{y-b}{a}\right).
+    \]
+\end{itemize}
+两种情形合并得 $f_Y(y) = \dfrac{1}{|a|} f_X\!\left(\dfrac{y-b}{a}\right)$。
+\end{example}
+
+\begin{example}[平方变换]
+设 $Y = X^2$。对 $y < 0$ 有 $F_Y(y) = 0,\, f_Y(y) = 0$。对 $y \ge 0$，将事件分解为
+\[
+    \{Y \le y\} = \{X^2 \le y\} = \{-\sqrt{y} \le X \le \sqrt{y}\} = \{-\sqrt{y} < X \le \sqrt{y}\} \cup \{X = -\sqrt{y}\},
+\]
+故
+\[
+F_Y(y) = \bigl[F_X(\sqrt{y}) - F_X(-\sqrt{y}) + P[X = -\sqrt{y}]\bigr]u(y).
+\]
+当 $X$ 为连续型随机变量时 $P[X = -\sqrt{y}] = 0$，求导得
+\[
+    f_Y(y) = \frac{1}{2\sqrt{y}}\bigl[f_X(\sqrt{y}) + f_X(-\sqrt{y})\bigr]u(y).
+\]
+\end{example}
+
+\begin{example}[概率积分变换]
+若 $X$ 的分布函数 $F_X(x)$ 连续且严格单调递增，设 $Y = F_X(X)$，考虑事件 $\{Y \le y\} = \{F_X(X) \le y\}$：
+\begin{itemize}
+    \item 当 $y < 0$ 时事件为空集，$F_Y(y) = 0$；当 $y > 1$ 时事件为 $\Omega$，$F_Y(y) = 1$；
+    \item 当 $0 \le y \le 1$ 时，有
+    \[
+        F_Y(y) = P\bigl[X \le F_X^{-1}(y)\bigr] = \int_{-\infty}^{F_X^{-1}(y)} f_X(x)\,\mathrm{d}x = F_X\!\bigl(F_X^{-1}(y)\bigr) = y.
+    \]
+\end{itemize}
+因此 $Y \sim U[0, 1]$。反之，将 $U[0, 1]$ 随机变量通过逆函数 $F_X^{-1}(Y)$ 即可生成具有目标分布 $F_X$ 的随机样本。
+\end{example}
+
+\begin{example}[均匀量化器]
+设有量化规则
+\[
+y = g(x) = ia\quad \text{if}\;(i-1)a < x \le ia,\,i \in \mathbb{Z},
+\]
+各离散量化值的概率为
+\[
+    P[Y = ia] = P[(i-1)a < X \le ia] = F_X(ia) - F_X\bigl((i-1)a\bigr).
+\]
+由此得 $Y$ 的分布函数：
+\[
+    F_Y(y) = \sum_i P[Y = ia]\, u(y - ia) = \sum_i \bigl[F_X(ia) - F_X\bigl((i-1)a\bigr)\bigr] u(y - ia).
+\]
+在 $y = na$ 处有 $F_Y(na) = F_X(na)$，其余位置满足 $F_Y(y) \le F_X(y)$。
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth]{figs/ch3_quantizer.png}
+    % \caption{均匀量化器输入输出示意及其分布函数 $F_Y(y)$ 与 $F_X(y)$ 的关系}
+\end{figure}
+\end{example}
+
+\begin{example}[正弦变换]
+设 $X \sim U(-\pi, \pi)$，$Y = \sin X$。对 $0 \le y < 1$：
+\[
+    \{Y \le y\} = \{\sin X \le y\} = \{\pi - \sin^{-1} y < X \le \pi\} \cup \{-\pi < X \le \sin^{-1} y\},
+\]
+于是
+\[
+    F_Y(y) = F_X(\pi) - F_X(\pi - \sin^{-1} y) + F_X(\sin^{-1} y) - F_X(-\pi).
+\]
+对 $y$ 求导得
+\[
+    f_Y(y) = f_X(\pi - \sin^{-1} y)\frac{1}{\sqrt{1 - y^2}} + f_X(\sin^{-1} y)\frac{1}{\sqrt{1 - y^2}} = \frac{1}{\pi\sqrt{1 - y^2}}.
+\]
+对 $-1 < y \le 0$ 与 $|y| \ge 1$ 重复上述步骤，汇总得
+\[
+    f_Y(y) = \begin{cases}
+        \dfrac{1}{\pi\sqrt{1 - y^2}}, & |y| < 1, \\
+        0, & \text{otherwise}.
+    \end{cases}
+\]
+\end{example}
+
+\textbf{一维变换的一般公式}
+
+\begin{theorem}[一维随机变量变换公式]
+若方程 $y = g(x)$ 有 $n$ 个实根 $x_1, x_2, \ldots, x_n$ 且 $g'(x_i) \ne 0$，则
+\[
+    P[y<Y<y+\mathrm dy] = f_Y(y)|\mathrm{d}y| = \sum_{i=1}^n f_X(x_i)|\mathrm{d}x_i|
+\]
+可得
+\[
+    f_Y(y) = \sum_{i=1}^{n}f_X(x_i)\biggl|\frac{\mathrm dx_i}{\mathrm dy}\biggr| = \sum_{i=1}^{n}f_X(x_i)\biggl|\frac{\mathrm dy}{\mathrm dx_i}\biggr|^{-1} = \sum_{i=1}^{n} \frac{f_X(x_i)}{|g'(x_i)|}.
+\]
+\end{theorem}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.45\linewidth]{figs/ch3_1d_transform.png}
+    % \caption{多根情况下微小概率元映射示意}
+\end{figure}
+
+\begin{example}[用一般公式重求正弦变换]
+设 $X \sim U(-\pi, \pi)$。对 $0 < y < 1$，方程 $y = \sin x$ 有两个实根 $x_1 = \sin^{-1} y$ 与 $x_2 = \pi - \sin^{-1} y$。由 $g'(x) = \cos x$ 得
+\[
+    |g'(x_1)| = \cos(\sin^{-1} y) = \sqrt{1 - y^2}, \qquad
+    |g'(x_2)| = \bigl|\cos(\pi - \sin^{-1} y)\bigr| = \sqrt{1 - y^2},
+\]
+代入一般公式直接得到 $f_Y(y) = \dfrac{f_X(x_1) + f_X(x_2)}{\sqrt{1 - y^2}} = \dfrac{1}{\pi\sqrt{1 - y^2}}$（$|y|<1$）。
+\end{example}
+
+\begin{example}[奇次幂变换]
+设 $Y = X^n$（$n$ 为奇数）：
+\begin{itemize}
+    \item 当 $y \ge 0$ 时，唯一实根 $x_r = y^{1/n}$，$|g'(x_r)| = n y^{(n-1)/n}$；
+    \item 当 $y < 0$ 时，唯一实根 $x_r = -|y|^{1/n}$，$|g'(x_r)| = n |y|^{(n-1)/n}$。
+\end{itemize}
+因此
+\[
+    f_Y(y) = \begin{cases}
+        n^{-1} y^{(1-n)/n} f_X(y^{1/n}), & y \ge 0, \\
+        n^{-1} |y|^{(1-n)/n} f_X(-|y|^{1/n}), & y < 0.
+    \end{cases}
+\]
+\end{example}
+
+\begin{example}[截断归零变换]
+设 $X \sim \mathcal{N}(0, 1)$，$g(x) = x$（$|x|<1$），$g(x) = 0$（$|x| \ge 1$）：
+\begin{itemize}
+    \item 当 $|y| \ge 1$ 时，$y = g(x)$ 无实根，故 $f_Y(y) = 0$；
+    \item 当 $-1 < y < 1$ 且 $y \ne 0$ 时，唯一实根 $x = y$ 且 $|g'(y)| = 1$，故 $f_Y(y) = f_X(y)$；
+    \item 当 $y = 0$ 时，$P[Y=0] = P[X \ge 1] + P[X \le -1] = 2\bigl(\frac{1}{2} - \mathrm{erf}(1)\bigr) \approx 0.317$。
+\end{itemize}
+综上
+\[
+f_Y(y)=\begin{cases}0,&|y|\geq1,\\
+(2\pi)^{-1/2} e^{-y^2/2} + 0.317\delta(y),&\text{otherwise}.\end{cases}
+\]
+\end{example}
+
+\begin{example}[周期锯齿波变换]
+设 $X \sim \mathcal{N}(0, 1)$，$g(x) = \sum_{n=-\infty}^{\infty} (x - 2n)\,\mathrm{rect}\bigl(\frac{x-2n}{2}\bigr)$。当 $|y| \ge 1$ 时 $f_Y(y) = 0$；当 $-1 < y < 1$ 时，$y = g(x)$ 有无穷多个根 $x_n = y + 2n$（$n \in \mathbb{Z}$），且在每个根处 $|g'(x_n)| = 1$，故
+\[
+    f_Y(y) = \sum_{n=-\infty}^{\infty} f_X(y + 2n)\,\mathrm{rect}\!\left(\frac{y}{2}\right)
+    = \frac{1}{\sqrt{2\pi}} \sum_{n=-\infty}^{\infty} e^{-(y+2n)^2/2}\,\mathrm{rect}\!\left(\frac{y}{2}\right).
+\]
+可验证归一性：
+\begin{align*}
+    \int_{-\infty}^{\infty} f_Y(y)\,\mathrm{d}y &= \frac{1}{\sqrt{2\pi}} \sum_{n=-\infty}^{\infty} \int_{-1}^{1} e^{-(y+2n)^2/2}\,\mathrm{d}y \\
+    &= \frac{1}{\sqrt{2\pi}} \sum_{n=-\infty}^{\infty} \int_{-1+2n}^{1+2n} e^{-\xi^2/2}\,\mathrm{d}\xi \\
+    &= \frac{1}{\sqrt{2\pi}} \int_{-\infty}^{\infty} e^{-\xi^2/2}\,\mathrm{d}\xi = 1.
+\end{align*}
+\end{example}
+
+\subsection{二维随机变量的函数 \texorpdfstring{$Z = g(X, Y)$}{Z = g(X, Y)}}
+
+核心思路同样是寻找平面区域 $C(z)$ 使得 $P[Z \le z] = P[(X, Y) \in C(z)]$，再对 $z$ 求导。求导过程常使用\textbf{莱布尼茨积分求导法则}：
+\[
+    \frac{\mathrm{d}}{\mathrm{d}x} \int_{a(x)}^{b(x)} f(x, t)\,\mathrm{d}t = f\bigl(x, b(x)\bigr) b'(x) - f\bigl(x, a(x)\bigr) a'(x) + \int_{a(x)}^{b(x)} \frac{\partial f(x, t)}{\partial x}\,\mathrm{d}t.
+\]
+
+\begin{example}[乘积]
+设 $Z = XY$，对 $z \ge 0$，区域 $xy \le z$ 按 $y > 0$ 与 $y < 0$ 拆分为两部分积分：
+\[
+    F_Z(z) = \int_{0}^{\infty} \left(\int_{-\infty}^{z/y} f_{XY}(x, y)\,\mathrm{d}x\right)\mathrm{d}y
+    + \int_{-\infty}^{0} \left(\int_{z/y}^{\infty} f_{XY}(x, y)\,\mathrm{d}x\right)\mathrm{d}y.
+\]
+对 $z$ 求导并将 $\frac{\mathrm{d}}{\mathrm{d}z}$ 移入外层常限积分内，对内层变限积分应用莱布尼茨法则：
+\begin{align*}
+    f_Z(z) &=\int_{0}^{\infty} \left(\frac{\mathrm d}{\mathrm dz}\int_{-\infty}^{z/y} f_{XY}(x, y)\,\mathrm{d}x\right)\mathrm{d}y
+    + \int_{-\infty}^{0} \left(\frac{\mathrm d}{\mathrm dz}\int_{z/y}^{\infty} f_{XY}(x, y)\,\mathrm{d}x\right)\mathrm{d}y\\
+    &= \int_{0}^{\infty} \frac{1}{y} f_{XY}\!\left(\frac{z}{y}, y\right)\mathrm{d}y
+    - \int_{-\infty}^{0} \frac{1}{y} f_{XY}\!\left(\frac{z}{y}, y\right)\mathrm{d}y \\
+    &= \int_{-\infty}^{\infty} \frac{1}{|y|} f_{XY}\!\left(\frac{z}{y}, y\right)\mathrm{d}y.
+\end{align*}
+该式对 $z < 0$ 同样成立。
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\linewidth]{figs/ch3_xy_region.png}
+    % \caption{$Z = XY$ 在 $z \ge 0$ 时的积分区域 $xy \le z$}
+\end{figure}
+\end{example}
+
+\begin{example}[最大值]
+若 $X, Y$ 独立，设 $Z = \max(X, Y)$，则
+\[
+    F_Z(z) = P[\max(X, Y) \le z] = P[X \le z, Y \le z] = F_X(z) F_Y(z),
+\]
+求导得
+\[
+f_Z(z) = f_X(z) F_Y(z) + f_Y(z) F_X(z).
+\]
+例如当 $f_X(x) = f_Y(x) = e^{-x} u(x)$ 时，$F_X(x) = F_Y(x) = (1 - e^{-x}) u(x)$，故 $f_Z(z) = 2e^{-z}(1 - e^{-z})u(z)$。
+\end{example}
+
+\begin{example}[线性组合]
+设 $Z = aX + bY$（$a, b > 0$），在区域 $ax + by \le z$ 上积分得分布函数：
+\[
+    F_Z(z) = \iint_{ax + by \le z} f_{XY}(x, y)\,\mathrm{d}x\,\mathrm{d}y
+    = \int_{-\infty}^{\infty} \left(\int_{-\infty}^{(z - by)/a} f_{XY}(x, y)\,\mathrm{d}x\right)\mathrm{d}y.
+\]
+对 $z$ 应用莱布尼茨求导法则得
+\[
+    f_Z(z) = \frac{1}{a} \int_{-\infty}^{\infty} f_{XY}\!\left(\frac{z - by}{a}, y\right)\mathrm{d}y.
+\]
+特别地，当 $a = b = 1$ 且 $X, Y$ 独立时，$Z = X + Y$ 的密度为两边缘密度的卷积：
+\[
+    f_Z(z) = \int_{-\infty}^{\infty} f_X(z - y) f_Y(y)\,\mathrm{d}y = (f_X * f_Y)(z).
+\]
+\end{example}
+
+\begin{example}[指数与均匀随机变量之和]
+设 $X, Y$ 独立，$f_X(x) = e^{-x}u(x)$，$f_Y(y) = \frac{1}{2}[u(y+1) - u(y-1)]$。由卷积公式 $f_Z(z) = \int_{-\infty}^{\infty} f_X(z - y) f_Y(y)\,\mathrm{d}y$ 分三段讨论重叠区间：
+\begin{itemize}
+    \item $z < -1$：两函数无重叠，故 $f_Z(z) = 0$；
+    \item $-1 \le z < 1$：重叠区间为 $[-1, z]$，$f_Z(z) = \dfrac{1}{2}\int_{-1}^{z} e^{-(z-y)}\,\mathrm{d}y = \dfrac{1}{2}\bigl(1 - e^{-(z+1)}\bigr)$；
+    \item $z \ge 1$：重叠区间为 $[-1, 1]$，$f_Z(z) = \dfrac{1}{2}\int_{-1}^{1} e^{-(z-y)}\,\mathrm{d}y = \dfrac{1}{2}\bigl(e^{-(z-1)} - e^{-(z+1)}\bigr)$。
+\end{itemize}
+\end{example}
+
+\begin{example}[两个均匀随机变量之和的平方]
+设 $X, Y \overset{\text{i.i.d.}}{\sim} U(-1, 1)$，即 $f_X(x) = f_Y(x) = \frac{1}{2}\mathrm{rect}(x/2)$, $V = (X + Y)^2$。先求 $Z = X + Y$ 的密度：
+\[
+    f_Z(z) = \frac{1}{4} \int_{-\infty}^{\infty} \mathrm{rect}\!\left(\frac{y}{2}\right) \mathrm{rect}\!\left(\frac{z - y}{2}\right)\mathrm{d}y.
+\]
+分段积分：
+\begin{itemize}
+\item $|z| \ge 2$ 时 $f_Z(z) = 0$；
+\item $-2 \le z < 0$ 时 $f_Z(z) = \frac{1}{4}\int_{-1}^{z+1}\mathrm{d}y = \frac{1}{4}(z+2)$；
+\item $0 \le z < 2$ 时 $f_Z(z) = \frac{1}{4}\int_{z-1}^{1}\mathrm{d}y = \frac{1}{4}(2-z)$。
+\end{itemize}
+合并为三角分布
+\[
+f_Z(z) = \frac{1}{4}(2 - |z|)\,\mathrm{rect}(z/4).
+\]
+
+再求 $V = Z^2$ 的密度：对 $v < 0$ 无实根；对 $v > 0$ 有两实根 $z_1 = \sqrt{v},\, z_2 = -\sqrt{v}$，且 $|\mathrm{d}v/\mathrm{d}z|_{z_i} = 2|z_i| = 2\sqrt{v}$，故
+\begin{align*}
+    f_V(v) &= \sum_{i=1}^{2} \frac{f_Z(z_i)}{2|z_i|} \\
+    &= \frac{1}{4}\frac{2 - \sqrt{v}}{2\sqrt{v}}\,\mathrm{rect}\!\left(\frac{\sqrt{v}}{4}\right)
+    + \frac{1}{4}\frac{2 - \sqrt{v}}{2\sqrt{v}}\,\mathrm{rect}\!\left(-\frac{\sqrt{v}}{4}\right) \\
+    &= \begin{cases}
+        \dfrac{1}{4}\left(\dfrac{2}{\sqrt{v}} - 1\right), & 0 < v \le 4, \\
+        0, & \text{otherwise}.
+    \end{cases}
+\end{align*}
+（$v=0$ 对应导数为零的奇点，密度趋于无穷。）
+% \begin{figure}[H]
+%     \centering
+%     \includegraphics[width=0.6\linewidth]{figs/ch3_conv_uniform.png}
+%     \caption{两个独立均匀随机变量之和的卷积过程与三角分布 pdf}
+% \end{figure}
+\end{example}
+
+\begin{example}[独立泊松随机变量之和]
+设 $X \sim \mathrm{Poisson}(a)$，$Y \sim \mathrm{Poisson}(b)$ 独立，由离散卷积与二项式定理得
+\begin{align*}
+    P_Z(n) &= \sum_{k=0}^{n} P_X(k) P_Y(n-k) \\
+    &= \sum_{k=0}^{n} \frac{e^{-a} a^k}{k!} \frac{e^{-b} b^{n-k}}{(n-k)!} \\
+    &= \frac{e^{-(a+b)}}{n!} \sum_{k=0}^{n} \frac{n!}{k!(n-k)!} a^k b^{n-k} \\
+    &= \frac{(a+b)^n}{n!} e^{-(a+b)},
+\end{align*}
+即 $Z = X + Y \sim \mathrm{Poisson}(a + b)$。
+\end{example}
+
+\begin{example}[高斯平方和]
+设 $X, Y \overset{\text{i.i.d.}}{\sim} \mathcal{N}(0, \sigma^2)$，$Z = X^2 + Y^2$。对 $z \ge 0$，换用极坐标 $x = r\cos\theta,\, y = r\sin\theta$（$\mathrm{d}x\,\mathrm{d}y = r\,\mathrm{d}r\,\mathrm{d}\theta$）：
+\begin{align*}
+    F_Z(z) &= \frac{1}{2\pi\sigma^2} \iint_{x^2+y^2 \le z} e^{-(x^2+y^2)/(2\sigma^2)}\,\mathrm{d}x\,\mathrm{d}y \\
+    &= \frac{1}{2\pi\sigma^2} \int_{0}^{2\pi}\mathrm{d}\theta \int_{0}^{\sqrt{z}} r e^{-r^2/(2\sigma^2)}\,\mathrm{d}r \\
+    &= \bigl(1 - e^{-z/(2\sigma^2)}\bigr)u(z).
+\end{align*}
+求导得 $f_Z(z) = \dfrac{1}{2\sigma^2} e^{-z/(2\sigma^2)} u(z)$（指数分布，亦即自由度为 2 的卡方分布）。
+\end{example}
+
+\begin{example}[高斯欧氏范数]
+承上例，设 $Z = \sqrt{X^2 + Y^2}$，对 $z \ge 0$，极坐标积分半径上限变为 $z$：
+\[
+    F_Z(z) = \frac{1}{2\pi\sigma^2} \int_{0}^{2\pi}\mathrm{d}\theta \int_{0}^{z} r e^{-r^2/(2\sigma^2)}\,\mathrm{d}r
+    = \bigl(1 - e^{-z^2/(2\sigma^2)}\bigr)u(z),
+\]
+求导得 $f_Z(z) = \dfrac{z}{\sigma^2} e^{-z^2/(2\sigma^2)} u(z)$（瑞利分布）。
+\end{example}
+
+\subsection{二维到二维的变换：\texorpdfstring{$V = g(X, Y),\, W = h(X, Y)$}{V = g(X, Y), W = h(X, Y)}}
+
+\begin{example}[直接积分法]
+设 $V = X+Y,\, W = X-Y$，事件 $\{x + y \le v,\, x - y \le w\}$ 对应平面上以交点 $\bigl(\frac{v+w}{2}, \frac{v-w}{2}\bigr)$ 为顶点的区域，其联合 CDF 为
+\[
+    F_{VW}(v, w) = \int_{-\infty}^{(v+w)/2} \left(\int_{x-w}^{v-x} f_{XY}(x, y)\,\mathrm{d}y\right)\mathrm{d}x.
+\]
+反复应用莱布尼茨积分求导法则求二阶混合偏导，可得
+\[
+f_{VW}(v, w) = \dfrac{\partial^2 F_{VW}}{\partial v\,\partial w} = \dfrac{1}{2} f_{XY}\!\left(\dfrac{v+w}{2}, \dfrac{v-w}{2}\right).
+\]
+\end{example}
+
+直接积分法代数运算繁琐，因此引入更简洁的雅可比公式。
+通过比较 $(V, W)$ 平面微小矩形 $\mathfrak{R}$ 与 $(X, Y)$ 平面对应微元平行四边形 $\mathfrak{I}$ 的面积比（一阶泰勒展开与向量叉积），可导出雅可比（Jacobian）变换公式。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth]{figs/ch3_2d_jacobian.png}
+    % \caption{二维变换下微小区域 $\mathfrak{R}$ 与 $\mathfrak{I}$ 的对应关系}
+\end{figure}
+
+\begin{theorem}[二维变换的雅可比公式]
+设有方程组 $v = g(x, y),\, w = h(x, y)$，若其共有 $n$ 组反解 $x_i = \phi_i(v, w),\, y_i = \psi_i(v, w)$，则联合密度为
+\[
+    f_{VW}(v, w) = \sum_{i=1}^{n} f_{XY}(x_i, y_i) |\tilde{J}_i| = \sum_{i=1}^{n} \frac{f_{XY}(x_i, y_i)}{|J_i|},
+\]
+其中反变换雅可比行列式与正变换雅可比行列式互为倒数：
+\[
+    \tilde{J}_i = \left.\det\begin{bmatrix} \dfrac{\partial \phi_i}{\partial v} & \dfrac{\partial \phi_i}{\partial w} \\[10pt] \dfrac{\partial \psi_i}{\partial v} & \dfrac{\partial \psi_i}{\partial w} \end{bmatrix}\right|_{(x_i, y_i)}, \qquad
+    J_i = \left.\det\begin{bmatrix} \dfrac{\partial g}{\partial x} & \dfrac{\partial g}{\partial y} \\[10pt] \dfrac{\partial h}{\partial x} & \dfrac{\partial h}{\partial y} \end{bmatrix}\right|_{(x_i, y_i)}, \qquad |\tilde{J}_i| = |J_i|^{-1}.
+\]
+\end{theorem}
+
+\begin{example}[二维线性变换]
+设 $X, Y \overset{\text{i.i.d.}}{\sim} \mathcal{N}(0, 1)$，变换 $V = 3X + 5Y,\, W = X + 2Y$。求反解得 $x = 2v - 5w,\, y = -v + 3w$，反变换雅可比行列式为
+\[
+    \tilde{J} = \det\begin{bmatrix} 2 & -5 \\ -1 & 3 \end{bmatrix} = 1.
+\]
+代入公式得
+\[
+    f_{VW}(v, w) = \frac{1}{2\pi} \exp\!\left(-\frac{(2v - 5w)^2 + (-v + 3w)^2}{2}\right) |\tilde{J}|
+    = \frac{1}{2\pi} \exp\!\left(-\frac{5v^2 - 26vw + 34w^2}{2}\right),
+\]
+该变换将不相关高斯随机变量变为相关高斯随机变量。
+\end{example}
+
+\begin{example}[二维旋转变换]
+设 $X, Y \overset{\text{i.i.d.}}{\sim} \mathcal{N}(0, 1)$，旋转变换 $V = X\cos\theta + Y\sin\theta,\, W = X\sin\theta - Y\cos\theta$。唯一反解为 $x = v\cos\theta + w\sin\theta,\, y = v\sin\theta - w\cos\theta$，雅可比行列式为
+\[
+    \tilde{J} = \det\begin{bmatrix} \cos\theta & \sin\theta \\ \sin\theta & -\cos\theta \end{bmatrix} = -\cos^2\theta - \sin^2\theta = -1.
+\]
+注意到 $x^2 + y^2 = v^2 + w^2$ 且 $|\tilde{J}| = 1$，故 $f_{VW}(v, w) = \frac{1}{2\pi} e^{-(v^2+w^2)/2}$，旋转后仍为独立标准高斯随机变量。
+\end{example}
+
+\begin{example}[直角坐标到极坐标变换]
+设 $X, Y \overset{\text{i.i.d.}}{\sim} \mathcal{N}(0, \sigma^2)$，令
+\[
+V=g(X,Y)=\sqrt{X^2+Y^2},\qquad W=h(X,Y)=\begin{cases}\arctan(Y/X),&X>0\\\arctan(Y/X)+\pi,&X<0\end{cases}
+\]
+唯一反解为 $x = v\cos w,\, y = v\sin w$（$v > 0$），雅可比行列式为
+\[
+    \tilde{J} = \det\begin{bmatrix} \cos w & -v\sin w \\ \sin w & v\cos w \end{bmatrix} = v.
+\]
+代入得
+\[
+    f_{VW}(v, w) = v f_{XY}(v\cos w, v\sin w)
+    = \left(\frac{v}{\sigma^2} e^{-v^2/(2\sigma^2)} u(v)\right) \cdot \frac{1}{2\pi} = f_V(v) f_W(w),
+\]
+即 $V$ 服从瑞利分布、$W$ 服从均匀分布，且二者相互独立。
+\end{example}
+
+\begin{example}
+承上例，若改取 $W = h(X, Y) = Y/X$，对 $v > 0$ 有两组反解：
+\[
+    x_1 = v(1+w^2)^{-1/2},\; y_1 = w x_1, \qquad
+    x_2 = -v(1+w^2)^{-1/2},\; y_2 = w x_2.
+\]
+计算正变换雅可比行列式：
+\[
+    J = \det\begin{bmatrix} x(x^2+y^2)^{-1/2} & y(x^2+y^2)^{-1/2} \\ -y x^{-2} & 1/x \end{bmatrix}
+    = (x^2+y^2)^{-1/2}(1 + y^2 x^{-2}),
+\]
+代入两组反解均得 $J_1 = J_2 = (1 + w^2)/v > 0$，因此
+\begin{align*}
+    f_{VW}(v, w) &= \frac{v}{1+w^2}\bigl[f_{XY}(x_1, y_1) + f_{XY}(x_2, y_2)\bigr]u(v)\\
+    &= \left(\frac{v}{\sigma^2} e^{-v^2/(2\sigma^2)} u(v)\right) \cdot \frac{1/\pi}{1+w^2} 
+    = f_V(v) f_W(w)
+\end{align*}
+即瑞利分布与柯西分布的乘积。
+\end{example}
+
+\textbf{辅助变量法 (dummy transformation)}：
+当只需求一维函数 $V = g(X, Y)$ 的密度 $f_V(v)$ 时，可引入合适的辅助变换 $W = h(X, Y)$，先用雅可比公式求得 $f_{VW}(v, w)$，再对 $w$ 积分边缘化得到 $f_V(v)$。
+
+\begin{example}[辅助变量法]
+令 $V = X+Y,\, W = X-Y$，唯一反解为 $x = (v+w)/2,\, y = (v-w)/2$，有 $|\tilde{J}| = 1/2$，故 $f_{VW}(v, w) = \frac{1}{2} f_{XY}\bigl(\frac{v+w}{2}, \frac{v-w}{2}\bigr)$。对 $w$ 边缘化并作变量替换 $y = (v-w)/2$（$\mathrm{d}w = -2\,\mathrm{d}y$）：
+\[
+    f_V(v) = \int_{-\infty}^{\infty} \frac{1}{2} f_{XY}\!\left(\frac{v+w}{2}, \frac{v-w}{2}\right)\mathrm{d}w
+    = \int_{-\infty}^{\infty} f_{XY}(v - y, y)\,\mathrm{d}y.
+\]
+\end{example}

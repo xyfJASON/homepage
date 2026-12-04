@@ -1,0 +1,651 @@
+\section{随机序列}
+
+\subsection{基本概念、二阶矩与平稳性}
+
+\begin{definition}[随机序列与复随机变量]
+设样本点 $\zeta \in \Omega$，若随机变量 $X[n, \zeta]$ 将样本空间 $\Omega$ 映射到复值序列空间（其中时间指标 $n \in \mathbb{Z}$），则称 $X[n, \zeta]$ 为\textbf{随机序列}（random sequence）。固定时刻 $n$ 时，$X[n, \zeta]$ 即为一个随机变量。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.58\linewidth]{figs/ch6_ensemble.png}
+    % \caption{随机序列样本集 $X[n, \zeta]$ 示意}
+\end{figure}
+\end{definition}
+
+对\textbf{复随机变量} $Z$，其实部与虚部均为实随机变量，定义：
+\begin{itemize}
+    \item CDF: $F_Z(z) = P\bigl[\mathrm{Re}\{Z\} \le \mathrm{Re}\{z\},\ \mathrm{Im}\{Z\} \le \mathrm{Im}\{z\}\bigr]$
+    \item pdf: $f_Z(z) = {\partial^2 F_Z(z)}/{\partial \mathrm{Re}\{z\}\,\partial \mathrm{Im}\{z\}}$
+    \item 均值：$\E[Z] = \E[\mathrm{Re}\{Z\}] + j\,\E[\mathrm{Im}\{Z\}]$
+    \item 方差：$\var[Z] = \E\bigl[|Z - \E[Z]|^2\bigr] = \E[|Z|^2] - |\E[Z]|^2$
+\end{itemize}
+
+% 随机序列的随机性既可以只来源于有限个随机参数，也可以在时间维度上持续产生：
+\begin{example}[可分离随机序列]
+设 $X[n, \zeta] = X(\zeta) f[n]$，其中 $X(\zeta)$ 为随机变量，$f[n]$ 为给定的确定性序列，简记作 $X[n] = X f[n]$。
+\end{example}
+
+\begin{example}
+设 $X[n, \zeta] = A(\zeta)\sin\bigl({\pi n}/{10} + \Theta(\zeta)\bigr)$，其中 $A(\zeta)$ 与 $\Theta(\zeta)$ 为随机变量，简记作 $X[n] = A\sin(\pi n/10 + \Theta)$。
+\end{example}
+
+\begin{definition}[独立随机序列]
+若随机序列 $X[n]$ 在任意有限个时刻 $n_1, n_2, \ldots, n_N$ 上的随机变量均联合独立，则称 $X[n]$ 为\textbf{独立随机序列}（independent random sequence）。
+\end{definition}
+
+独立随机序列易于分析，但一般随机序列在不同时刻的样本往往是相关的。完整统计刻画长度为 $N$ 的随机序列需要 $N$ 阶联合分布函数；对无限长随机序列则需要无穷阶联合分布函数，这在实际中难以获得。因此，实践中常使用一阶矩与二阶矩函数刻画随机序列。
+
+\begin{definition}
+设 $X[n]$ 为一个随机序列，均值函数、自相关函数、自协方差函数分别定义为
+\begin{align*}
+    &\mu_X[n] = \E\{X[n]\} = \int_{-\infty}^{\infty} x f_X(x; n)\,\mathrm{d}x, \\
+    &R_{XX}[k, l] = \E\{X[k] X^*[l]\} = \int_{-\infty}^{\infty}\int_{-\infty}^{\infty} x_k x_l^* f_X(x_k, x_l; k, l)\,\mathrm{d}x_k\,\mathrm{d}x_l, \\
+    &K_{XX}[k, l] = \E\bigl\{(X[k] - \mu_X[k])(X[l] - \mu_X[l])^*\bigr\} = R_{XX}[k, l] - \mu_X[k]\mu_X^*[l].
+\end{align*}
+自相关函数和自协方差函数均满足共轭对称性（Hermitian symmetry）：
+\[
+R_{XX}[k, l] = R_{XX}^*[l, k],\qquad K_{XX}[k, l] = K_{XX}^*[l, k]
+\]
+定义平均功率为 $R_{XX}[n, n]$，方差函数为 $\sigma_X^2[n] = K_{XX}[n, n]$。
+\end{definition}
+
+\begin{example}
+设 $X[n] = X f[n]$，其中 $X$ 为随机变量、$f[n]$ 为确定性序列，则
+\begin{align*}
+    &\mu_X[n] = \E[X[n]] = \mu_X f[n], \\
+    &R_{XX}[k, l] = \E[X[k]X^*[l]] = \E[|X|^2] f[k]f^*[l], \\
+    &K_{XX}[k, l] = \E\bigl[|X|^2 - |\mu_X|^2\bigr] f[k]f^*[l] = \E\bigl[|X - \mu_X|^2\bigr] f[k]f^*[l] = \sigma_X^2 f[k]f^*[l].
+\end{align*}
+\end{example}
+
+\begin{example}[独立增量到达时间序列]
+设 $T[n] = \sum_{k=1}^n \tau[k]$（$n \ge 1$）表示第 $n$ 次到达时刻，其中到达间隔 $\tau[k] \overset{\text{i.i.d.}}{\sim} \mathrm{Exp}(\lambda)$，即 $f_\tau(t) = \lambda e^{-\lambda t} u(t)$。由于 $T[n]$ 为 i.i.d. 随机变量之和，其 PDF 为 $(n-1)$ 重卷积，依次可得：
+\begin{itemize}
+    \item $T[2]$ 的 pdf 为 $f_T(t; 2) = (f_\tau * f_\tau)(t) = \lambda^2 t e^{-\lambda t} u(t)$。
+    \item $T[3]$ 的 pdf 为 $f_T(t; 3) = (f_T(\cdot; 2) * f_\tau)(t) = \frac{1}{2}\lambda^3 t^2 e^{-\lambda t} u(t)$。
+\end{itemize}
+数学归纳得 Erlang 分布（即形状参数为整数的 Gamma 分布）：
+\[
+f_T(t; n) = \frac{(\lambda t)^{n-1}}{(n-1)!}\lambda e^{-\lambda t} u(t),
+\]
+可见其 pdf 随时间 $n$ 变化，其均值 $\mu_T[n] = n\mu_\tau = n/\lambda$，方差 $\var[T[n]] = n\var[\tau] = n/\lambda^2$。
+\end{example}
+
+\begin{example}[滑动平均高斯序列]
+设 $W[n]$ 为零均值独立实高斯白噪声，均值函数为 $\mu_W[n]=0$，自相关函数为 $R_{WW}[k, l] = \sigma^2 \delta[k-l]$。令 $X[n] = W[n] + W[n-1]$，则 $X[n]$ 仍为高斯随机序列，其均值函数为
+\[
+\mu_X[n] = \E\{W[n]\} + \E\{W[n-1]\} = 0
+\]
+且自相关函数为
+\begin{align*}
+    R_{XX}[k, l] &= \E\bigl\{X[k]X[l]\bigr\} \\
+    &= \E\bigl\{W[k]W[l] + W[k-1]W[l] + W[k]W[l-1] + W[k-1]W[l-1]\bigr\} \\
+    &= \sigma^2\bigl(2\delta[k-l] + \delta[k-l+1] + \delta[k-l-1]\bigr).
+\end{align*}
+在 $(k, l)$ 平面上，$R_{XX}[k, l]$ 仅在主对角线 $k=l$ 处取 $2\sigma^2$、相邻两条次对角线 $k-l = \pm 1$ 处取 $\sigma^2$，其余为 $0$。可见 $X[n]$ 为平稳但非独立的高斯序列。
+\end{example}
+
+\begin{example}[独立增量随机游走]
+在对称伯努利试验中，记正面出现时 $W[k] = s$、反面出现时 $W[k] = -s$（各以概率 $0.5$ 独立取值），令 $X[n] = \sum_{k=1}^n W[k]$（$X[0] = 0$）表示 $n$ 次试验中正面与反面次数之差乘以步长 $s$，即每步等概率向左或向右移动 $s$ 的一维随机游走。其均值与方差为
+\[
+    \E[X[n]] = \sum_{k=1}^n \E[W[k]] = 0, \qquad
+    \E[X^2[n]] = \sum_{k=1}^n \E[W^2[k]] = \sum_{k=1}^n \frac{1}{2}\bigl[s^2 + (-s)^2\bigr] = n s^2.
+\]
+由中心极限定理（CLT），标准化序列 $\tilde{X}[n] = \frac{1}{\sqrt{n}s} X[n] \to \mathcal{N}(0, 1)$，从而
+\[
+    P\bigl[(r-2)s < X[n] \le rs\bigr] = P\!\left[\frac{r-2}{\sqrt{n}} < \tilde{X}[n] \le \frac{r}{\sqrt{n}}\right] \approx \mathrm{erf}\!\left(\frac{r}{\sqrt{n}}\right) - \mathrm{erf}\!\left(\frac{r-2}{\sqrt{n}}\right).
+\]
+\end{example}
+
+\begin{definition}[独立增量序列，independent increments]
+若对任意整数 $N > 1$ 及任意时间指标 $n_1 < n_2 < \cdots < n_N$，增量 $X[n_1],\, X[n_2] - X[n_1],\, X[n_3] - X[n_2],\, \ldots,\, X[n_N] - X[n_{N-1}]$ 联合独立，则称 $X[n]$ 具有独立增量。上述到达时间序列 $T[n]$ 与随机游走 $X[n]$ 均具有独立增量，其统计特性（如均值与方差）随时间 $n$ 变化。
+\end{definition}
+
+\begin{definition}[平稳序列，stationary]
+若随机序列的统计特性不随时间平移而改变，即任意个数、任意时刻样本的联合 PDF 均与时间平移无关，则称其为（严）平稳序列。例如高斯白噪声 $W[n]$、滑动平均高斯序列 $X[n]=W[n]+W[n-1]$ 及到达间隔 $\tau[n]$ 均为平稳序列，但累积和 $T[n]$ 非平稳。
+\end{definition}
+
+在一般情形下，证明一个随机序列满足严平稳（验证任意阶联合分布的时移不变性）极为困难，因此工程中通常仅利用一、二阶矩定义较弱的广义平稳性。
+
+\begin{definition}[宽平稳，wide-wense stationary, WSS]
+若随机序列 $X[n]$（$-\infty < n < \infty$）满足：
+\begin{enumerate}
+    \item 均值函数为常数：$\mu_X[n] = \mu_X[0] = \mu_X$。
+    \item 自协方差（或自相关）函数具有时移不变性，仅依赖于时间差：$K_{XX}[k, l] = K_{XX}[k+n, l+n]$。
+\end{enumerate}
+则称 $X[n]$ 为宽平稳序列。其中第二个条件常写作 $K_{XX}[k, l]=K_{XX}[k-l]$。严平稳必为宽平稳，反之不成立。前述滑动平均高斯序列 $X[n] = W[n]+W[n-1]$ 即为 WSS 序列。
+\end{definition}
+
+\begin{example}[有记忆二元随机序列]
+考虑两状态 $a, b$ 以保持概率 $p$、跳变概率 $q=1-p$ 转移的对称二元随机序列。当 $p = 0.5$ 时，序列退化为无记忆的伯努利随机序列；当 $p \ne 0.5$ 时，序列不独立且具有记忆性（边际概率 $P(a) = 0.5$，但条件概率 $P(a \vert X[n] = a) = p$）。
+设 $a = 0$，易知均值为 $b/2$。对 $k \ge 0$，
+\[
+    R_{XX}[n, n+k] = b^2 P_X(b, b; n, n+k) = b^2 P\{X[n]=b\} P\{X[n+k]=b \vert X[n]=b\} = \frac{b^2}{2} A_e,
+\]
+其中 $A_e \triangleq \sum_{l=0,2,4,\ldots}^k C_l^k (1-p)^l p^{k-l}$ 为 $k$ 步内发生偶数次跳变的概率。对 $k<0$ 有类似推导。辅助定义 $A_o \triangleq \sum_{l=1,3,5,\ldots}^k C_l^k (1-p)^l p^{k-l}(-1)^l$，则
+\begin{align*}
+    &A_e - A_o = \sum_{l=0}^{k} C_l^k (1-p)^l p^{k-l} = (1-p+p)^k = 1, \\
+    &A_e + A_o = \sum_{l=0}^{k} C_l^k (p-1)^l p^{k-l} = (p-1+p)^k = (2p-1)^k,
+\end{align*}
+解得 $A_e = [(2p-1)^k + 1]/2$。兼顾 $k \ge 0$ 与 $k < 0$，得
+\[
+    R_{XX}[n, n+k] = \frac{b^2}{4}\bigl[(2p-1)^{|k|} + 1\bigr], \qquad
+    K_{XX}[n, n+k] = \frac{b^2}{4}(2p-1)^{|k|}.
+\]
+当 $p > 1/2$ 时，令 $\alpha = |\ln(2p-1)|$，可写作
+\[
+    R_{XX}[n, n+k] = \frac{b^2}{4}\bigl(e^{-\alpha|k|} + 1\bigr),\qquad
+    K_{XX}[n, n+k] = \frac{b^2}{4}e^{-\alpha|k|}
+\]
+该序列为 WSS 序列，且具有一步记忆性（也称作一阶马尔可夫随机序列）。
+\begin{figure}[H]
+    \centering
+    \begin{minipage}{0.46\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{figs/ch6_binary_markov.png}
+        % \caption{二元有记忆随机序列的状态转移图}
+    \end{minipage}\hfill
+    \begin{minipage}{0.50\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{figs/ch6_binary_cov.png}
+        % \caption{不同 $p$ 值下的归一化自协方差函数}
+    \end{minipage}
+\end{figure}
+\end{example}
+
+\subsection{离散时间线性系统}
+
+\begin{definition}
+对无限长输入序列 $x[n]$ 与输出序列 $y[n]$，记系统算子为 $y[n] = L\{x[n]\}$：
+\begin{enumerate}
+    \item 若对所有允许的输入满足叠加性 $L\{a_1 x_1[n] + a_2 x_2[n]\} = a_1 L\{x_1[n]\} + a_2 L\{x_2[n]\}$，则称为\textbf{线性系统}。将输入写作 $x[n] = \sum_{k=-\infty}^{\infty} x[k]\delta[n-k]$，得
+    \[
+        y[n] = L\!\left\{\sum_{k=-\infty}^{\infty} x[k]\delta[n-k]\right\} = \sum_{k=-\infty}^{\infty} x[k] L\{\delta[n-k]\} \triangleq \sum_{k=-\infty}^{\infty} x[k] h[n, k],
+    \]
+    其中 $h[n, k] = L\{\delta[n-k]\}$ 为时刻 $k$ 施加单位冲激时系统在时刻 $n$ 的响应，称为系统的（可能时变的）\textbf{冲激响应}。一般而言，所有时刻的输入值都可能影响时刻 $n$ 的输出。
+    \item 若冲激响应不依赖于施加冲激的绝对时刻 $k$，即 $h[n, k] = h[n-k]$（其中 $h[n] = h[n, 0]$），则称为\textbf{线性时不变（LTI）系统}。其物理意义为输入时移仅引起输出相同的时移。LTI 系统的一个重要性质是其输入输出关系可由卷积描述：
+    \[
+        y[n] = \sum_{k=-\infty}^{\infty} x[k] h[n-k] = (x * h)[n].
+    \]
+    \item \textbf{频域与 $z$ 域刻画}：LTI 系统的频率响应为 $H(\omega) = \mathrm{FT}\{h[n]\} = \sum_{n=-\infty}^{\infty} h[n] e^{-j\omega n}$（$-\pi \le \omega \le \pi$，向外以 $2\pi$ 为周期延拓）。复指数序列 $e^{j\omega n}$ 是 LTI 系统的特征函数，满足 $L\{e^{j\omega n}\} = H(\omega)e^{j\omega n}$ 及 $Y(\omega) = H(\omega)X(\omega)$。离散序列的 $z$ 变换定义为 $X(z) = \sum_{n=-\infty}^{\infty} x[n]z^{-n}$（若收敛），且在单位圆上满足 $X(\omega) = X(z)\big|_{z=e^{j\omega}}$。
+\end{enumerate}
+\end{definition}
+
+由于随机序列是一族样本序列，记号 $Y[n] = L\{X[n]\}$ 的严格含义是对每个样本点 $\zeta \in \Omega$ 逐样本作用：$Y[n, \zeta] = L\{X[n, \zeta]\}$。一般情况下，求输出序列的概率分布非常困难——即使冲激响应长度仅为 $K$，求 $Y[n]$ 的一阶 PDF 仍需输入 $X[n], \ldots, X[n-K+1]$ 的 $K$ 阶联合分布。因此我们更关注由输入矩计算输出矩；特别地，当输入为高斯序列时，一、二阶矩即可完全确定高斯输出。
+
+\begin{theorem}[线性系统的输出均值]
+对线性系统 $L$ 与输入随机序列 $X[n]$，只要等式两端均有定义（可交换期望与无穷求和），那么输出均值满足
+\[
+    \E\{Y[n]\} = \E\!\left\{\sum_{k=-\infty}^{\infty} h[n, k] X[k]\right\} = \sum_{k=-\infty}^{\infty} h[n, k]\E\{X[k]\} = L\{\E\{X[n]\}\}.
+\]
+特别地，当系统为 LTI 且输入至少为 WSS 时，
+\[
+    \mu_Y = \E\{Y[n]\} = \left(\sum_{k=-\infty}^{\infty} h[n-k]\right)\mu_X = H(z)\big|_{z=1}\mu_X.
+\]
+保证 $H(z)\big|_{z=1}$ 有限的一个充分条件是冲激响应绝对可和（$\sum_{n=-\infty}^{\infty} |h[n]| < \infty$），此时称系统为\textbf{有界输入有界输出（BIBO）稳定}系统。
+\end{theorem}
+
+\begin{example}
+设 LTI 系统传递函数为 $H(z) = \dfrac{1}{1 + a z^{-1}}$（为保证稳定取 $|a| < 1$）。若输入为均值 $\mu_X$ 的 WSS 随机序列，则输出均值为
+\[
+    \E\{Y[n]\} = H(z)\big|_{z=1}\mu_X = (1 + a)^{-1}\mu_X.
+\]
+\end{example}
+
+\textbf{输出相关函数的推导}：首先注意到
+\begin{gather*}
+    R_{XY}[m, n] = \E\Bigl\{X[m]\Bigl(\sum_{l=-\infty}^\infty h^*[n, l]X^*[l]\Bigr)\Bigr\} = \sum_{l=-\infty}^\infty h^*[n, l]R_{XX}[m, l] \triangleq L_n^*\{R_{XX}[m, n]\}, \\
+    R_{YY}[m, n] = \E\Bigl\{\Bigl(\sum_{k=-\infty}^\infty h[m, k]X[k]\Bigr)Y^*[n]\Bigr\} = \sum_{k=-\infty}^\infty h[m, k]R_{XY}[k, n] \triangleq L_m\{R_{XY}[m, n]\}
+\end{gather*}
+其中下标 $m, n$ 标明算子作用的时间变量。因此，
+\[
+    R_{YY}[m, n] = \sum_{k=-\infty}^{\infty} h[m, k]\left(\sum_{l=-\infty}^{\infty} h^*[n, l]R_{XX}[k, l]\right) = L_m\bigl\{L_n^*\{R_{XX}[m, n]\}\bigr\},
+\]
+由系统线性性，中心化输出序列等于中心化输入序列通过同一系统的输出，故自协方差函数满足完全相同的算子关系：
+\[
+    K_{YY}[m, n] = \sum_{k=-\infty}^{\infty} h[m, k]\left(\sum_{l=-\infty}^{\infty} h^*[n, l]K_{XX}[k, l]\right) = L_m\bigl\{L_n^*\{K_{XX}[m, n]\}\bigr\}.
+\]
+
+\begin{example}[一阶差分系统]
+设 $X[n]$ 为实随机序列，$Y[n] = X[n] - X[n-1]$，有均值函数：
+\[\mu_Y[n] = \mu_X[n] - \mu_X[n-1]\]
+互相关函数：
+\[R_{XY}[m, n] = L_n^*\{R_{XX}[m, n]\} = R_{XX}[m, n] - R_{XX}[m, n-1]\]
+输出自相关函数：
+\begin{align*}
+    R_{YY}[m, n] &= L_m\{R_{XY}[m, n]\} \\
+    &= R_{XY}[m, n] - R_{XY}[m-1, n] \\
+    &= R_{XX}[m, n] - R_{XX}[m, n-1] - R_{XX}[m-1, n] + R_{XX}[m-1, n-1].
+\end{align*}
+若输入 WSS 且 $R_{XX}[m, n] = a^{|m-n|}$（$0 < a < 1$），则
+\begin{align*}
+    &\mu_Y[n] = 0\\
+    &R_{YY}[m,n]=2a^{|m-n|}-a^{|m-1-n|}-a^{|m-n+1|}
+\end{align*}
+若令 $k = m - n$，则 $R_{YY}[k] = 2a^{|k|} - a^{|k-1|} - a^{|k+1|}$。
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.80\linewidth]{figs/ch6_diff_corr.png}
+    % \caption{一阶差分系统输入自相关 $R_{XX}[k]$ 与输出自相关 $R_{YY}[k]$（$a=0.7$）}
+\end{figure}
+\end{example}
+
+\begin{example}[一阶因果递归系统]
+对因果递归系统 $Y[n] = \alpha Y[n-1] + (1-\alpha)X[n]$（$\alpha \in \R,\, |\alpha|<1,\, n \ge 0,\, Y[-1]=0$），取 $z$ 变换得 $H(z) = \frac{1-\alpha}{1-\alpha z^{-1}}$，逆变换得 $h[n] = (1-\alpha)\alpha^n u[n]$。由此系统可写作
+\[
+    Y[n] = L\{X[n]\} = \sum_{k=0}^{n} h[k] X[n-k],
+\]
+其中下限 $0$ 源于 $h[k]=0\ (k<0)$，上限 $n$ 源于输入在 $k<0$ 时为零。据此可得输出均值、互协方差与自协方差：
+\begin{align*}
+    \mu_Y[n] &= \sum_{k=0}^{n} (1-\alpha)\alpha^k \mu_X[n-k], \\
+    K_{XY}[m, n] &= \sum_{k=0}^{n} (1-\alpha)\alpha^k K_{XX}[m, n-k], \\
+    K_{YY}[m, n] &= \sum_{l=0}^{m} (1-\alpha)\alpha^l K_{XY}[m-l, n] = \sum_{k=0}^{n}\sum_{l=0}^{m} (1-\alpha)^2 \alpha^{k+l} K_{XX}[m-l, n-k].
+\end{align*}
+当输入白噪声 $K_{XX}[m, n] = \sigma_X^2\delta[m-n]$（$m, n \ge 0$）时：
+\[
+    K_{YY}[m, n] = \sigma_X^2(1-\alpha)^2 \sum_{k=0}^{n}\sum_{l=0}^{m} \alpha^{k+l}\delta[m - l - n + k].
+\]
+当 $m \ge n \ge 0$ 时，对所有 $0 \le k \le n$ 均有 $l = m - n + k \in [0, m]$ 使 $\delta$ 项非零，化为等比级数：
+\[
+    K_{YY}[m, n] = \sigma_X^2(1-\alpha)^2 \alpha^{m-n} \sum_{k=0}^{n} \alpha^{2k}
+    = \sigma_X^2 \alpha^{m-n} \frac{1-\alpha}{1+\alpha}\bigl(1 - \alpha^{2n+2}\bigr).
+\]
+由对称性（交换 $m, n$）合并 $n \ge m \ge 0$ 情形得
+\[
+    K_{YY}[m, n] = \sigma_X^2 \alpha^{|m-n|}\frac{1-\alpha}{1+\alpha}\bigl(1 - \alpha^{2\min(m,n)+2}\bigr), \qquad m, n \ge 0.
+\]
+因 $|\alpha|<1$，随 $m, n \to \infty$ 瞬态项 $\alpha^{2\min(m,n)+2} \to 0$，协方差渐近时移不变：
+\[
+K_{YY}[m, n] \to \sigma_X^2 \alpha^{|m-n|}\frac{1-\alpha}{1+\alpha}\qquad (m,n\to\infty)
+\]
+若均值函数 $\mu_Y[n]$ 也渐近趋于常数，则称输出 $Y[n]$ 为\textbf{渐近 WSS}（asymptotically WSS）。
+\end{example}
+
+\subsection{WSS 序列的性质}
+
+对 WSS 随机序列，即 $\E\{X[n]\}=\mu,\;R_{XX}[k+m,k]=R_{XX}[m]$，自相关函数满足以下性质：
+\begin{enumerate}
+    \item $R_{XX}[0] \ge |R_{XX}[m]| \ge 0$；
+    \item $|R_{XY}[m]| \le \sqrt{R_{XX}[0]R_{YY}[0]}$（由施瓦茨不等式 $|\E[XY^*]|^2 \le \E[|X|^2]\E[|Y|^2]$ 证得）；
+    \item 共轭对称性：$R_{XX}^*[-m] = R_{XX}[m]$；
+    \item 半正定性：对任意 $N > 0$ 与复数 $a_1, \ldots, a_N$，有 $\sum_{n=1}^N\sum_{k=1}^N a_n a_k^* R_{XX}^*[n-k] \ge 0$。
+\end{enumerate}
+
+当 WSS 序列通过 LTI 系统时，
+\begin{align*}
+    R_{XY}[m, n] &= \E\{X[m]Y^*[n]\}
+    = \E\Bigl\{X[m]\Bigl(\sum_{k=-\infty}^\infty h^*[n-k]X^*[k]\Bigr)\Bigr\}\\
+    &=\sum_{k=-\infty}^{\infty} h^*[n-k] R_{XX}[m-k]
+    = \sum_{l=-\infty}^{\infty} h^*[-l] R_{XX}[(m-n)-l],
+\end{align*}
+仅依赖于时间差 $m - n$（时移不变），即 $R_{XY}[m] \triangleq R_{XY}[m, 0] = h^*[-m] * R_{XX}[m]$；同理 $R_{YY}[m] = h[m] * R_{XY}[m]$，合并得
+\[
+    R_{YY}[m] = \bigl(h[m] * h^*[-m]\bigr) * R_{XX}[m] = g[m] * R_{XX}[m], \qquad g[m] \triangleq h[m] * h^*[-m].
+\]
+特别地，若输入白噪声满足 $R_{XX}[m] = \delta[m]$，则 $R_{YY}[m] = g[m]$。由此可见 $g[m]$ 本身必然满足自相关函数的全部性质（共轭对称 $g[l] = g^*[-l]$、$g[0] \ge |g[l]|$ 及半正定性）。在缺乏附加信息时，无法由 $g[m]$ 唯一反推出 $h[n]$（即反卷积不唯一）。例如，取傅里叶变换得 $G(\omega) = |H(\omega)|^2$，仅确定幅频 $|H(\omega)| = \sqrt{G(\omega)}$ 而丢失了系统相位信息。
+
+\begin{example}利用 $g[m]$ 计算一阶差分系统的输出自相关
+对一阶差分系统 $h[n] = \delta[n] - \delta[n-1]$ 与输入自相关 $R_{XX}[m] = a^{|m|}$（$|a|<1$），先求
+\begin{align*}
+    g[m] &= (\delta[m] - \delta[m-1]) * (\delta[-m] - \delta[-m-1]) \\
+    &= (\delta[m] - \delta[m-1]) * (\delta[m] - \delta[m+1]) \\
+    &= 2\delta[m] - \delta[m-1] - \delta[m+1],
+\end{align*}
+再与输入自相关卷积即得 $R_{YY}[m] = g[m] * R_{XX}[m] = 2a^{|m|} - a^{|m-1|} - a^{|m+1|}$，与前文结果一致。
+\end{example}
+
+\subsection{功率谱密度（PSD）}
+
+\begin{definition}[功率谱密度，Power Spectral Density, PSD]
+WSS 序列的功率谱密度定义为其自相关函数的离散时间傅里叶变换（$-\pi \le \omega \le \pi$）：
+\[
+    S_{XX}(\omega) = \sum_{m=-\infty}^{\infty} R_{XX}[m] e^{-j\omega m}, \qquad
+    R_{XX}[m] = \frac{1}{2\pi} \int_{-\pi}^{\pi} S_{XX}(\omega) e^{j\omega m}\,\mathrm{d}\omega.
+\]
+因此掌握 PSD 等价于掌握自相关函数。
+
+令 $m=0$ 得 $R_{XX}[0] = \E[|X[n]|^2] = \frac{1}{2\pi}\int_{-\pi}^{\pi} S_{XX}(\omega)\,\mathrm{d}\omega$，即“总平均功率”。
+
+\textbf{物理意义（窄带滤波器解释）}：对 $R_{YY}[m] = g[m] * R_{XX}[m]$ 取傅里叶变换得：
+\[
+S_{YY}(\omega) = |H(\omega)|^2 S_{XX}(\omega) = G(\omega)S_{XX}(\omega)
+\]
+若 LTI 系统为以 $\omega_0$ 为中心、极窄带宽 $2\epsilon$ 上满足 $H(\omega) = 1$（其余为 $0$）的理想窄带滤波器，则输出平均功率为
+\[
+    R_{YY}[0] = \frac{1}{2\pi}\int_{-\pi}^{\pi} |H(\omega)|^2 S_{XX}(\omega)\,\mathrm{d}\omega = \frac{1}{2\pi}\int_{\omega_0-\epsilon}^{\omega_0+\epsilon} S_{XX}(\omega)\,\mathrm{d}\omega \approx S_{XX}(\omega_0)\frac{\epsilon}{\pi},
+\]
+说明 $S_{XX}(\omega_0)$ 正是信号在频率 $\omega_0$ 附近的单位频带平均功率密度。
+
+\textbf{等价极限定义}：对长度 $N$ 的序列，利用 $R_{XX}[k-l]$ 在 $(k, l)$ 平面沿对角线为常数，可得
+\[
+    \frac{1}{N}\E\!\left[\left|\sum_{k=1}^N X[k]e^{-j\omega k}\right|^2\right]
+    = \frac{1}{N}\sum_{k=1}^N\sum_{l=1}^N R_{XX}[k-l]e^{-j\omega(k-l)}
+    = \frac{1}{N}\sum_{m=-N}^N (N - |m|)R_{XX}[m]e^{-j\omega m}.
+\]
+当 $R_{XX}[m]$ 衰减足够快使得 $\lim_{N\to\infty}\frac{1}{N}\sum_{m=-N}^N |m||R_{XX}[m]| = 0$ 时，得 PSD 的第二种定义（亦直接解释了 $S_{XX}(\omega) \ge 0$）：
+\[
+    S_{XX}(\omega) = \lim_{N \to \infty} \frac{1}{N} \E\!\left[\left|\sum_{k=1}^{N} X[k] e^{-j\omega k}\right|^2\right].
+\]
+\end{definition}
+
+\textbf{PSD 具有以下性质}：
+\begin{itemize}
+    \item 由于 $R_{XX}[m]$ 共轭对称，$S_{XX}(\omega)$ 为实值函数；
+    \item 若 $X[n]$ 为实随机序列，则 $S_{XX}(\omega) = S_{XX}(-\omega)$ 为偶函数；
+    \item $S_{XX}(\omega) \ge 0$ 恒成立。
+\end{itemize}
+
+对联合 WSS 序列可定义\textbf{互功率谱密度}：
+\[
+S_{XY}(\omega) = \sum_{m=-\infty}^{\infty} R_{XY}[m] e^{-j\omega m},\qquad -\pi \le \omega \le \pi
+\]
+与自 PSD 不同，互 PSD 一般可为复值且可取负值。
+
+\textbf{WSS 序列通过 LTI 系统（$Y[n] = h[n] * X[n]$）的输入输出关系汇总}：
+\begin{table}[H]
+    \centering
+    \vspace{-1ex}
+    \begin{tabularx}{\linewidth}{>{\small}l >{\small}X}
+        \toprule
+        \textbf{时域（相关函数与均值）} & \textbf{频域（功率谱密度与功率）} \\
+        \midrule
+        $\mu_Y = H(0)\mu_X$ & $S_{XY}(\omega) = S_{XX}(\omega) H^*(\omega)$ \\
+        $R_{XY}[m] = R_{XX}[m] * h^*[-m]$ & $S_{YX}(\omega) = H(\omega) S_{XX}(\omega)$ \\
+        $R_{YX}[m] = h[m] * R_{XX}[m]$ & $S_{YY}(\omega) = S_{YX}(\omega)H^*(\omega) = S_{XY}(\omega)H(\omega)$ \\
+        $R_{YY}[m] = R_{YX}[m]*h^*[-m] = R_{XY}[m]*h[m]$ & $S_{YY}(\omega) = |H(\omega)|^2 S_{XX}(\omega) = G(\omega) S_{XX}(\omega)$ \\
+        $R_{YY}[m] = h[m] * h^*[-m] * R_{XX}[m] = g[m] * R_{XX}[m]$ & $\E[|Y[n]|^2] = R_{YY}[0] = \dfrac{1}{2\pi}\int_{-\pi}^{\pi} |H(\omega)|^2 S_{XX}(\omega)\,\mathrm{d}\omega$ \\
+        $\sigma_Y^2 = R_{YY}[0] - |\mu_Y|^2$ & \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.52\linewidth]{figs/ch6_binary_psd.png}
+    % \caption{二元有记忆随机序列在不同 $p$ 值下的功率谱密度}
+\end{figure}
+
+\begin{example}
+设 $X[n]$ 为 WSS 序列，令 $Y[n] = X[2n]$。则输出均值和自相关分别为
+\begin{gather*}
+    \mu_Y[n] = \E\{X[2n]\} = \mu_X \\
+    R_{YY}[n+m, n] = \E\{X[2n+2m]X^*[2n]\} = R_{XX}[2m]
+\end{gather*}
+故 $Y[n]$ 仍为 WSS 序列。其 PSD 为
+\[
+    S_{YY}(\omega) = \sum_{m=-\infty}^{\infty} R_{XX}[2m] e^{-j\omega m} = \sum_{m\text{ even}} R_{XX}[m] e^{-j\omega m/2} \triangleq A_e.
+\]
+辅助定义 $A_o \triangleq \sum_{m\text{ odd}} R_{XX}[m] e^{-j\omega m/2}$，由 $A_e + A_o = S_{XX}(\omega/2)$ 与 $A_e - A_o = S_{XX}\bigl((\omega-2\pi)/2\bigr)$，解得
+\[
+    S_{YY}(\omega) = \frac{1}{2}\left[S_{XX}\!\left(\frac{\omega}{2}\right) + S_{XX}\!\left(\frac{\omega - 2\pi}{2}\right)\right].
+\]
+可见 2 倍抽取将原频谱展宽 2 倍并叠加以 $\pi$ 为平移的副本，当原谱带宽超过 $\pi/2$ 时会发生频谱混叠（aliasing）。
+\end{example}
+
+\begin{example}
+先对 WSS 序列 $X[n]$ 插零构造序列
+\[
+    X_e[n] \triangleq \begin{cases} X[n/2], & n\text{ 为偶}, \\ 0, & n\text{ 为奇}. \end{cases}
+\]
+$X_e[n]$ 显然非平稳，而是\textbf{循环平稳}（cyclostationary）序列，即其统计特性随时间呈周期性变化。此时无法直接对 $R_{X_e X_e}[m, n]$ 作傅里叶变换，但可利用极限定义计算有效 PSD：
+\begin{align*}
+    S_{X_e X_e}(\omega) &= \lim_{N\to\infty}\frac{1}{N}\E\!\left[\left|\sum_{n=1}^{N} X_e[n]e^{-j\omega n}\right|^2\right] \\
+    &= \frac{1}{2}\lim_{N\to\infty}\frac{1}{N}\E\!\left[\sum_{n_1=1}^{N}\sum_{n_2=1}^NX_e[n_1]X_e^*[n_2]e^{-j\omega(n_1-n_2)}\right] \\
+    &= \frac{1}{2}\lim_{N\to\infty}\frac{1}{N/2}\E\!\left[\sum_{k_1=1}^{N/2}\sum_{k_2=1}^{N/2} X[k_1]X^*[k_2]e^{-j2\omega(k_1-k_2)}\right] = \frac{1}{2}S_{XX}(2\omega).
+\end{align*}
+接下来，我们将 $X_e[n]$ 送入带宽 $[-\pi/2, \pi/2]$、通带增益为 $2$ 的理想低通滤波器（冲激响应 $h[n] = \frac{\sin(n\pi/2)}{n\pi/2}$），得到插值输出：
+\[
+    Y[n] = \sum_{k=-\infty}^{\infty} X_e[k]\frac{\sin\bigl((n-k)\pi/2\bigr)}{(n-k)\pi/2} = \sum_{k=-\infty}^{\infty} X[k]\frac{\sin\bigl((n-2k)\pi/2\bigr)}{(n-2k)\pi/2}.
+\]
+首先计算均值：
+\[
+\mu_Y[n] = \mu_X \sum_{k=-\infty}^{\infty} \frac{\sin((n-2k)\pi/2)}{(n-2k)\pi/2}
+\]
+由采样周期 $T=2$ 的带限信号采样定理 $g(t) = \sum_{k=-\infty}^{\infty} g(2k)\frac{\sin((t-2k)\pi/2)}{(t-2k)\pi/2}$，取带宽为 $0$ 的常值函数 $g(t) \equiv 1$ 与 $t=n$，知该级数恒等于 $1$，故 $\mu_Y[n] = \mu_X$。
+
+然后计算自相关：
+令 $l_1 = k_1 - k_2$、$l_2 = k_1 + k_2$（$l_1 + l_2 = 2k_1$ 为偶数，故 $l_1, l_2$ 同奇偶），则
+\begin{align*}
+    R_{YY}[n+m, n] &= \sum_{k_2=-\infty}^{\infty}\sum_{k_1=-\infty}^{\infty} R_{XX}[k_1 - k_2] h[n+m-2k_1] h^*[n-2k_2] \\
+    &= \sum_{l_1\text{ even}} R_{XX}[l_1]\sum_{l_2\text{ even}} h[n+m-l_1-l_2]h^*[n+l_1-l_2] \\
+    &\quad + \sum_{l_1\text{ odd}} R_{XX}[l_1]\sum_{l_2\text{ odd}} h[n+m-l_1-l_2]h^*[n+l_1-l_2].
+\end{align*}
+可证上述对 $l_2$ 的偶求和与奇求和均等于 $h[m - 2l_1]$，故 $R_{YY}[n+m, n] = \sum_{l_1=-\infty}^{\infty} R_{XX}[l_1]h[m - 2l_1]$，仅依赖时间差 $m$，从而滤波后的插值输出 $Y[n]$ 恢复为 WSS 序列。
+
+最后计算功率谱密度：对 $R_{YY}[m]$ 取傅里叶变换得
+\begin{align*}
+    S_{YY}(\omega) &= \sum_{l_1} R_{XX}[l_1]\sum_{m} h[m-2l_1]e^{-j\omega m} \\
+    &= H(\omega)\sum_{l_1} R_{XX}[l_1]e^{-j2\omega l_1} \\
+    &= H(\omega)S_{XX}(2\omega) = \begin{cases} 2S_{XX}(2\omega), & |\omega| \le \pi/2, \\ 0, & \pi/2 < |\omega| \le \pi. \end{cases}
+\end{align*}
+\end{example}
+
+\subsection{马尔可夫随机序列与马尔可夫链}
+
+\begin{definition}[马尔可夫序列，马尔可夫链]
+连续值随机序列 $X[n]$（$n \ge 0$）称为一阶马尔可夫序列，若对所有整数 $n \ge 1$ 满足
+\[
+    f_X(x_{n+1} \vert x_n, x_{n-1}, \ldots, x_0) = f_X(x_{n+1} \vert x_n),
+\]
+其物理意义为：给定当前状态 $x_n$ 时，过去所有历史状态对预测下一状态均无额外作用。此时联合密度可分解为
+\[
+    f_X(x_0, x_1, \ldots, x_N) = f_X(x_0)\prod_{k=1}^N f_X(x_k \vert x_{k-1}).
+\]
+若 $X[n]$ 在每一时刻仅取有限个离散值，将 pdf 替换为 PMF，则称为\textbf{马尔可夫链}（Markov chain）。
+\end{definition}
+    
+\begin{definition}[Markov-$p$ 序列]
+若对所有 $n \ge p$ 满足
+\[
+    f_X(x_{n+1} \vert x_n, x_{n-1}, \ldots, x_0) = f_X(x_{n+1} \vert x_n, x_{n-1}, \ldots, x_{n-p+1}),
+\]
+则称 $X[n]$ 为 Markov-$p$ 随机序列。由于样本对远期历史的依赖通常可忽略，常用 Markov-$p$ 模型近似一般随机序列的联合密度：
+\[
+    f_X(x_0, \ldots, x_N) \approx f_X(x_0)f_X(x_1 \vert x_0)\cdots f_X(x_p \vert x_{p-1}, \ldots, x_0)\prod_{k=p+1}^{N} f_X(x_k \vert x_{k-1}, \ldots, x_{k-p}),
+\]
+且随阶数 $p$ 增大，近似建模误差逐步减小。
+\end{definition}
+
+\begin{example}
+设初始密度 $f_X(x; 0) = \mathcal{N}(0, \sigma_0^2)$，转移密度 $f_X(x_n \vert x_{n-1}; n, n-1) \sim \mathcal{N}(\rho x_{n-1}, \sigma_W^2)$（$|\rho| < 1$，等价于递推 $X[n] = \rho X[n-1] + W[n]$，其中 $W[n] \sim \mathcal{N}(0, \sigma_W^2)$ 独立）。求任意 $n \ge 1$ 的无条件密度 $f_X(x; n)$ 时，一般需按积分递推
+\[
+    f_X(x; n) = \int_{-\infty}^{\infty} f_X(x \vert \xi; n, n-1) f_X(\xi; n-1)\,\mathrm{d}\xi.
+\]
+但由于初值与每步转移均为高斯分布，各时刻无条件分布仍为高斯分布，只需计算均值与方差。利用，全期望公式，可知均值为：
+\[
+    \mu_X[n] = \E\{X[n] = \E\bigl\{\E\{X[n] \vert X[n-1]\}\bigr\} = \E\{\rho X[n-1]\} = \rho \mu_X[n-1] = \cdots = 0,
+\]
+方差为：
+\begin{align*}
+    \sigma_X^2[n] &= \E\{X^2[n]\} = \E\bigl\{\E\{X^2[n] \vert X[n-1]\}\bigr\} \\
+    &= \E[\rho^2X^2[n-1]+\sigma_W^2] = \rho^2 \sigma_X^2[n-1] + \sigma_W^2 \\
+    &= \cdots \\
+    &= \rho^{2n}\sigma_0^2 + \bigl(1 + \rho^2 + \cdots + \rho^{2(n-1)}\bigr)\sigma_W^2
+    \xrightarrow{n \to \infty} \frac{\sigma_W^2}{1 - \rho^2}.
+\end{align*}
+\end{example}
+
+\begin{example}
+考虑差分方程 $X[n] = \rho X[n-1] + W[n]$，其中 $W[n]$ 为独立随机序列且 $X[-1] = 0$。则 $f_X(x_k \vert x_{k-1}) = f_W(x_k - \rho x_{k-1})$，$f_X(x_0) = f_W(x_0)$，于是联合密度为
+\[
+    f_X(x_0, x_1, \ldots, x_n) = f_W(x_0)\prod_{k=1}^{n} f_W(x_k - \rho x_{k-1}).
+\]
+若驱动噪声 $W[n]$ 非高斯，则生成的马尔可夫序列 $X[n]$ 亦为非高斯序列。
+\end{example}
+
+\begin{example}
+自回归滑动平均模型 ARMA$(M, L)$ 为
+\[
+X[n] = \sum_{k=1}^M c_k X[n-k] + \sum_{l=0}^L d_l W[n-l]
+\]
+其中，$W[n]$ 为零均值单位功率白噪声，$\mu_W = 0,\, R_{WW}[k] = \delta[k]$。其输出 PSD 为：
+\[
+    S_{XX}(\omega) = |H(\omega)|^2 S_{WW}(\omega) = \frac{\bigl|\sum_{l=0}^{L} d_l e^{-j\omega l}\bigr|^2}{\bigl|1 - \sum_{k=1}^{M} c_k e^{-j\omega k}\bigr|^2}.
+\]
+一般的 ARMA 序列\textbf{不是}马尔可夫序列；当 $L=0$ 时退化为自回归模型 AR($M$)，属于 Markov-$M$ 序列；当 $M=0$ 时退化为滑动平均模型 MA($L$)：$X[n] = \sum_{l=0}^{L} d_l W[n-l]$。
+\end{example}
+
+\subsection{离散有限状态马尔可夫链}
+
+\begin{definition}[有限状态马尔可夫链]
+取离散值的马尔可夫序列称为马尔可夫链，其条件 PMF 对任意 $N > 1$ 满足
+\[
+    P_X\bigl(x[n] \vert x[n-1], \ldots, x[n-N]\bigr) = P_X\bigl(x[n] \vert x[n-1]\bigr).
+\]
+时刻 $n$ 的取值 $X[n]$ 称为\textbf{状态}；若状态仅取有限集 $\{1, \ldots, M\}$，则称其具有\textbf{有限状态空间}。
+\end{definition}
+
+当马尔可夫链平稳（时齐）时，系统由初始状态概率向量 $\mathbf{p}[0]$（分量 $(\mathbf{p}[0])_i = P_X(i; 0),\, 1 \le i \le M$）与状态转移矩阵 $\mathbf{P}$（元素 $p_{ij} = P_{X[n] \vert X[n-1]}(j \vert i)$，每行之和为 1）完全刻画：
+\[
+    \mathbf{p}^T[1] = \mathbf{p}^T[0]\mathbf{P}, \quad \mathbf{p}^T[2] = \mathbf{p}^T[0]\mathbf{P}^2, \quad \ldots, \quad \mathbf{p}^T[n] = \mathbf{p}^T[0]\mathbf{P}^n.
+\]
+若 $\mathbf{P}$ 的特征值互异，可特征分解为 $\mathbf{P} = \mathbf{S}\boldsymbol{\Lambda}\mathbf{S}^{-1}$，从而 $\mathbf{P}^n = \mathbf{S}\boldsymbol{\Lambda}^n\mathbf{S}^{-1}$。
+
+若存在统计稳态分布 $\mathbf{p}[\infty]$，则满足 $\mathbf{p}^T[\infty] = \mathbf{p}^T[\infty]\mathbf{P}$，等价于 $\mathbf{p}^T[\infty](\mathbf{I} - \mathbf{P}) = \mathbf{0}^T$。由于 $\mathbf{P}$ 每行之和为 1，该齐次方程组仅提供 $M-1$ 个线性无关方程，需结合归一化条件 $\mathbf{p}^T[\infty]\mathbf{1} = 1$ 唯一求解。
+
+对取值于 $\{0, 1\}$ 的二状态马尔可夫链，当 $k$ 足够大进入稳态时，其\textbf{稳态自相关函数}为：
+\begin{align*}
+    R_{XX}[m] &= P\{X[m+k]=1,\, X[k]=1\} \\
+    &= P\{X[m+k]=1 \vert X[k]=1\} P\{X[k]=1\} \\
+    &= P\{X[m+k]=1 \vert X[k]=1\} p_1[\infty],
+\end{align*}
+其中从状态 1 出发的 $m$ 步转移概率可由 $\mathbf{p}^T[m] = [0,\ 1]\mathbf{P}^m$ 算得。
+
+\begin{example}
+对转移矩阵 $\mathbf{P} = \begin{bmatrix} p_{00} & p_{01} \\ p_{10} & p_{11} \end{bmatrix}$（额外只需给定初始分布 $P_X(0; 0), P_X(1; 0)$），联立稳态方程与归一化条件，并利用 $p_{10} = 1 - p_{11}$，解得
+\[
+\begin{cases}
+    p_0[\infty](1 - p_{00}) - p_1[\infty] p_{10} = 0\\
+    p_0[\infty] + p_1[\infty] = 1
+\end{cases}\implies
+\begin{cases}
+    p_0[\infty] = \frac{1 - p_{11}}{2 - p_{00} - p_{11}}, \\
+    p_1[\infty] = \frac{1 - p_{00}}{2 - p_{00} - p_{11}}.
+\end{cases}
+\]
+\end{example}
+
+\begin{example}
+对称二状态马尔可夫链的状态转移可用网格图（trellis）直观表示。设初始状态 $X[0]=1$，记 $P_n = P\{X[n]=1 \vert X[0]=1\}$，则前几步为 $P_1 = p,\, P_2 = p^2+q^2,\, P_3 = p^3 + 3pq^2$，这与矩阵幂 $[0,\ 1]\begin{bmatrix} p & q \\ q & p \end{bmatrix}^n$ 的计算结果完全一致。
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{figs/ch6_trellis.png}
+    \vspace{1ex}
+\end{figure}
+\end{example}
+
+\begin{example}
+容量为 $M$ 字节的通信缓冲区可用状态表示当前已存字节数、仅在相邻状态间转移的 $M+1$ 状态马尔可夫链建模。
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{figs/ch6_buffer_mc.png}
+\end{figure}
+\end{example}
+
+对二状态链的瞬态方程
+\[
+[p_0[n+1],p_1[n+1]]=[p_0[n],p_1[n]]\begin{bmatrix}p_{00}&p_{01}\\p_{10}&p_{11}\end{bmatrix}
+\]
+设试探解 $p_0[n] = C_0 z^n,\, p_1[n] = C_1 z^n$，代入解得必要条件：
+\[
+\begin{cases}
+C_0 z = C_0 p_{00} + C_1 p_{10}\\
+C_1 z = C_0 p_{01} + C_1 p_{11}
+\end{cases}\quad\implies\quad
+C_1 = C_0\frac{z - p_{00}}{p_{10}} = C_0\frac{p_{01}}{z - p_{11}}
+\]
+从而导出特征方程 $\det(z\mathbf{I} - \mathbf{P}) = (z - p_{00})(z - p_{11}) - p_{10}p_{01} = 0$。将 $p_{10} = 1 - p_{11}$ 与 $p_{01} = 1 - p_{00}$ 代入展开：
+\[
+    z^2 - (p_{00} + p_{11})z + (p_{00} + p_{11} - 1) = (z - 1)\bigl(z - (p_{00} + p_{11} - 1)\bigr) = 0,
+\]
+可见 $z = 1$ 恒为特征根之一。因差分方程为线性，线性组合两特征根 $z_1, z_2$ 对应的特解即得通解
+\[
+    \mathbf{p}[n] = A_1\begin{bmatrix} 1 \\ (z_1-p_{00})/p_{10} \end{bmatrix} z_1^n + A_2\begin{bmatrix} 1 \\ (z_2-p_{00})/p_{10} \end{bmatrix} z_2^n,
+\]
+其中系数 $A_1, A_2$ 由初始概率分布与归一化条件 $p_0[n] + p_1[n] = 1$ 确定。
+
+\begin{example}
+设 $\mathbf{P} = \begin{bmatrix} 0.9 & 0.1 \\ 0.2 & 0.8 \end{bmatrix}$、$\mathbf{p}[0] = [1/2, 1/2]^T$。特征方程为 $z^2 - 1.7z + 0.7 = 0$，得特征根 $z_1 = 0.7,\, z_2 = 1$，通解为
+\[
+    \mathbf{p}[n] = A_1\begin{bmatrix} 1 \\ -1 \end{bmatrix}(0.7)^n + A_2\begin{bmatrix} 1 \\ 0.5 \end{bmatrix}1^n.
+\]
+由归一性 $p_0[n]+p_1[n]=1$ 得 $A_2 = 2/3$，由初值 $\mathbf{p}[0]$ 得 $A_1 = -1/6$；随 $n \to \infty$ 收敛至稳态 $[2/3, 1/3]^T$。
+\end{example}
+
+\begin{example}
+对 $\mathbf{P} = \begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix}$，特征方程 $z^2 - 1 = 0$ 得根 $\pm 1$，通解 $\mathbf{p}[n] = A_1\begin{bmatrix} 1 \\ 1 \end{bmatrix} + A_2\begin{bmatrix} 1 \\ -1 \end{bmatrix}(-1)^n$ 含振荡项 $(-1)^n$，状态每步必然翻转至另一状态，不存在稳态分布。
+\end{example}
+
+\subsection{随机序列的收敛性与大数定律}
+
+\begin{definition}[确定性序列收敛]
+若对任意 $\epsilon > 0$，存在整数 $n_0$ 使得当 $n > n_0$ 时 $|x_n - x| < \epsilon$，则称序列 $x_n$ 收敛于 $x$（记作 $\lim_{n\to\infty} x_n = x$ 或 $x_n \to x$）。
+\end{definition}
+
+\begin{definition}[函数序列逐点收敛]
+若对每个固定点 $x_0$，复数序列 $f_n(x_0)$ 均收敛于 $f(x_0)$，则称函数序列 $f_n(x)$ 逐点收敛于 $f(x)$。
+\end{definition}
+
+\begin{example}[确定性序列与函数的收敛]
+以下为常见的收敛序列与逐点收敛函数序列（$n \to \infty$）：
+\begin{enumerate}
+    \item[(a)] $x_n = (1 - 1/n)a + (1/n)b \to a$；
+    \item[(b)] $x_n = \sin(\omega + e^{-n}) \to \sin\omega$；
+    \item[(c)] 对任意固定 $x$，$f_n(x) = \sin\bigl((\omega + 1/n)x\bigr) \to \sin(\omega x)$；
+    \item[(d)] 对任意固定 $x$，$f_n(x) = \begin{cases} e^{-n^2 x}, & x > 0 \\ 1, & x \le 0 \end{cases} \to u(-x)$。
+\end{enumerate}
+\end{example}
+
+\begin{definition}[随机序列的收敛]
+对每个固定时刻 $n$，随机序列 $X[n, \zeta]$ 可视为以样本点 $\zeta \in \Omega$ 为自变量的函数，且该映射随时间 $n$ 演化。据此，随机序列 $X[n]$ 收敛到随机变量 $X$ 共有五种收敛模式：
+\begin{enumerate}
+    \item \textbf{必然收敛（sure, s）}：对所有 $\zeta \in \Omega$，函数序列 $X[n, \zeta]$ 均逐点收敛于 $X(\zeta)$，即 $\lim_{n\to\infty} X[n, \zeta] = X(\zeta)$。由于零概率事件不会发生，实践中通常不关心随机变量在零测集上的精确取值，因而引入更弱的几乎必然收敛。
+    \item \textbf{几乎必然收敛 / 依概率 1 收敛（almost-sure, a.s. / pr.1）}：除可能在一个零概率集合外，对所有 $\zeta \in \Omega$ 均有 $X[n, \zeta] \to X(\zeta)$，即存在集合 $A$ 使 $P[A]=1$（$P[A^c]=0$）且对所有 $\zeta \in A$ 收敛，记作 $P\{\lim_{n\to\infty} X[n, \zeta] = X(\zeta)\} = 1$（简记 $X[n] \to X\ \text{a.s.}$ 或 $\text{pr.1}$）。
+    \item \textbf{均方收敛（mean-square, m.s.）}：$\lim_{n\to\infty} \E\bigl[|X[n] - X|^2\bigr] = 0$。逐点收敛类似于用 $L_\infty$ 范数 $\|f_n - f\|_\infty = \sup_x |f_n(x) - f(x)|$ 度量函数距离，而均方收敛则类似于用 $L_2$ 能量范数 $\|f_n - f\|_2 = \bigl(\int_{-\infty}^{\infty} |f_n(x) - f(x)|^2\,\mathrm{d}x\bigr)^{1/2}$ 度量距离；它仅依赖误差的二阶矩，便于计算。
+    \item \textbf{依概率收敛（in probability, p）}：对任意 $\epsilon > 0$，$\lim_{n\to\infty} P[|X[n] - X| > \epsilon] = 0$（简记 $X[n] \to X\ (p)$）。由切比雪夫不等式 $P[|X[n]-X| > \epsilon] \le \E[|X[n]-X|^2]/\epsilon^2$ 可知 m.s. $\implies$ p；同时 a.s. $\implies$ p，但反之不成立。直观上，依概率收敛仅保证在给定大 $n$ 时 $X[n]$ 与 $X$ 以高概率接近，而依概率 1 收敛要求对（几乎）所有样本结果 $\zeta$ 整条样本轨道都收敛于 $X(\zeta)$。
+    \item \textbf{依分布收敛（in distribution, d）}：在极限分布 $F_X(x)$ 的所有连续点处满足 $\lim_{n\to\infty} F_{X[n]}(x) = F_X(x)$。依分布收敛仅意味着 $n$ 很大时两者 CDF 形状趋同，$X[n]$ 与 $X$ 甚至可以联合独立（CLT 即使用此收敛）；而在前四种收敛中，由于某种意义下的误差趋于 $0$，$X[n]$ 与 $X$ 必然变得高度相关。
+\end{enumerate}
+\end{definition}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{figs/ch6_convergence.png}
+    % \caption{五种随机序列收敛模式之间的包含关系}
+\end{figure}
+
+\begin{example}
+设样本空间 $\Omega = [0, 1]$（均匀概率测度）：
+\begin{itemize}
+    \item $X[n, \zeta] = n\zeta$ 对所有 $\zeta > 0$ 发散至 $+\infty$；
+    \item $X[n, \zeta] = \sin(n\zeta)$ 虽不发散，但对所有 $\zeta > 0$ 在 $[-1, 1]$ 间持续振荡而不收敛；
+    \item $X[n, \zeta] = \exp\bigl[-n^2(\zeta - 1/n)\bigr]$ 在 $\zeta > 0$ 时趋于 $0$，在 $\zeta = 0$（零概率单点）处趋于 $\infty$。因此该序列\textbf{几乎必然收敛}于 $X=0$，但\textbf{不必然收敛}于 $0$（即 a.s. $\centernot\implies$ s）。
+\end{itemize}
+\end{example}
+
+\begin{remark}[关键反例与连续点条件]\;
+\begin{itemize}
+    \item \textbf{a.s. $\centernot\implies$ m.s.}：对上例中 $\Omega = [0, 1]$ 上的 $X[n, \zeta] = \exp[-n^2(\zeta - 1/n)]$，虽几乎必然收敛到 $0$，但其均方误差
+    \[
+        \E\bigl[|X[n] - 0|^2\bigr] = \int_{0}^{1} e^{-2n^2(\zeta - 1/n)}\,\mathrm{d}\zeta = e^{2n}\int_{0}^{1} e^{-2n^2\zeta}\,\mathrm{d}\zeta = e^{2n}\frac{1 - e^{-2n^2}}{2n^2} \xrightarrow{n\to\infty} \infty,
+    \]
+    故不均方收敛于 $0$。
+    \item \textbf{p $\centernot\implies$ a.s.}：在递增长度 $l = 2, 3, 4, \ldots$ 的区间内随机放置一个脉冲 1，有 $P[|X[n] - 0| > \epsilon] = 1/l \approx 1/\sqrt{2n} \to 0$，故依概率收敛于 0；但脉冲无限次出现，不存在 $n_0$ 使 $n > n_0$ 后恒有 $|X[n] - 0| < \epsilon$，因此不几乎必然收敛。
+    \item \textbf{依分布收敛仅要求在连续点成立}：设 $X[n] \sim \mathrm{Uniform}[0, 1/n]$，其极限分布为退化在 $0$ 点的阶跃函数 $F(x) = u(x)$（密度 $\delta(x)$）。对任意 $x \ne 0$ 均有 $F_n(x) \to F(x)$，但在不连续点 $x = 0$ 处，对所有 $n$ 都有 $F_n(0) = 0 \ne F(0) = 1$。
+\end{itemize}
+\end{remark}
+
+\begin{theorem}[弱大数定律]
+设 $X[n]$（$n \ge 1$）为均值均为 $\mu_X$ 的独立随机序列，样本均值为 $\hat{\mu}_X[n] = \frac{1}{n}\sum_{k=1}^n X[k]$。若各分量同方差 $\sigma^2$（已在第 4 章由切比雪夫不等式证得），或各分量方差 $\sigma_k^2$ 不同但满足 $\sum_{k=1}^{\infty} k^{-2}\sigma_k^2 < \infty$，则 $\hat{\mu}_X[n] \to \mu_X\ (p)$（依概率收敛）。
+\end{theorem}
+
+\begin{proof}[非同方差情形推导]
+此时 $\var(\hat{\mu}_X[n]) = \frac{1}{n^2}\sum_{k=1}^n \sigma_k^2$。定义尾部和 $D_k = \sum_{n \ge k} n^{-2}\sigma_n^2$，则 $\sigma_k^2 = k^2(D_k - D_{k+1})$。对 $k \ge 1$，因 $(1-k^2)D_k \le 0 \le k^2 D_{k+1}$，有 $k^2(D_k - D_{k+1}) \le (2k^2 - 1)D_k$，从而
+\[
+    \var(\hat{\mu}_X[n]) = \frac{1}{n^2}\sum_{k=1}^n k^2(D_k - D_{k+1}) \le \frac{1}{n^2}\sum_{k=1}^n (2k^2 - 1)D_k = \frac{1D_1 + 7D_2 + \cdots + (2n^2 - 1)D_n}{n^2}.
+\]
+当 $D_1 = \sum_{k \ge 1} k^{-2}\sigma_k^2 < \infty$ 时，$D_k$ 单调非增且 $\lim_{k\to\infty} D_k = 0$，故上界随 $n \to \infty$ 趋于 $0$，再由切比雪夫不等式即得 $\hat{\mu}_X[n] \to \mu_X\ (p)$。
+\end{proof}
+
+\begin{theorem}[强大数定律]
+在上述条件下同样成立依概率 1 收敛 $\hat{\mu}_X[n] \to \mu_X\ \text{a.s.}$（证明略）。
+\end{theorem}

@@ -1,0 +1,284 @@
+\section{随机变量}
+
+\subsection{随机变量的定义}
+
+随机变量 (random variable) 将样本空间映射为实数轴上的数值空间，从而便于计算各类事件的概率。
+
+\begin{definition}[随机变量]
+对样本空间 $\Omega$ 中的每一个结果 $\zeta \in \Omega$，赋予一个实数 $X(\zeta)$，这种映射规则 $X(\cdot) : \Omega \to \R$ 称为随机变量。计算事件 $E_B = \{\zeta : X(\zeta) \in B\}$ 的概率等价于计算 $P[X \in B]$。
+\end{definition}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\linewidth]{figs/ch2_rv_mapping.png}
+    % \caption{随机变量 $X(\cdot)$ 从样本空间 $\Omega$ 到实数轴 $\R$ 的映射}
+\end{figure}
+
+\begin{example}
+抛硬币时可定义 $X(H)=1,\, X(T)=0$，则 $P[X=1] = P[X=0] = 0.5$。
+\end{example}
+
+\begin{example}
+若公交到达时间 $t$ 在 $[0, T]$ 上均匀分布，定义 $X(t) = 1$（$t \in [T/4, T/2]$），其余为 $0$，则 $P[X(t)=1] = 0.25$。
+\end{example}
+
+\subsection{概率分布函数（CDF / PDF）}
+
+\begin{definition}[概率分布函数]
+随机变量 $X$ 的概率分布函数（Probability Distribution Function，又称累积分布函数 CDF）定义为
+\[
+    F_X(x) = P[\{\zeta : X(\zeta) \le x\}] = P[X \le x].
+\]
+\end{definition}
+
+\begin{property}\;
+\begin{enumerate}
+    \item $F_X(-\infty) = 0$，$F_X(\infty) = 1$；
+    \item 非减性：若 $x_1 \le x_2$，则 $F_X(x_1) \le F_X(x_2)$；
+    \item 右连续性；
+    \item $P[a < X \le b] = F_X(b) - F_X(a)$；
+    \item 间断点处的概率：$P[X = x] = \lim_{\epsilon \to 0^+} P[x - \epsilon < X \le x] = F_X(x) - F_X(x^-)$。
+\end{enumerate}
+\end{property}
+
+\begin{example}[二项随机变量的分布函数]
+参数为 $(n, p)$ 的二项随机变量取值于 $\{0, 1, \ldots, n\}$，其分布函数为阶梯函数 $F_X(x) = \sum_{k=0}^{\lfloor x \rfloor} C_k^n p^k (1-p)^{n-k}$。当 $n=4, p=0.6$ 时：
+\begin{itemize}
+    \item $P[0.2 < X \le 1.8] = F_X(1.8) - F_X(0.2) = 0.1792 - 0.0256 = 0.1536$；
+    \item $P[1.5 < X < 3] = F_X(3) - P[X=3] - F_X(1.5) = 0.8704 - 0.3456 - 0.1792 = 0.3456$。
+\end{itemize}
+\end{example}
+
+\subsection{概率密度函数 (pdf) 与常见分布}
+
+\begin{definition}[概率密度函数]
+若 $F_X(x)$ 连续且可微，则概率密度函数 (pdf) 定义为
+\[
+    f_X(x) = \frac{\mathrm{d} F_X(x)}{\mathrm{d}x}.
+\]
+对微小区间 $\Delta x$，有 $P[x < X \le x + \Delta x] \simeq f_X(x)\Delta x$。
+\end{definition}
+
+\begin{property}\;
+\begin{enumerate}
+    \item $f_X(x) \ge 0$；
+    \item $\int_{-\infty}^{\infty} f_X(\xi)\,\mathrm{d}\xi = 1$；
+    \item $F_X(x) = \int_{-\infty}^{x} f_X(\xi)\,\mathrm{d}\xi = P[X \le x]$；
+    \item $P[x_1 < X \le x_2] = F_X(x_2) - F_X(x_1) = \int_{x_1}^{x_2} f_X(\xi)\,\mathrm{d}\xi$。
+\end{enumerate}
+对于连续型随机变量，任意单点概率为零：$P[X = x] = 0$。
+\end{property}
+
+\textbf{高斯（正态）分布}
+
+一元高斯分布记作 $X \sim \mathcal{N}(\mu, \sigma^2)$，其中 $\mu$ 为均值，$\sigma$ 为标准差，其 pdf 为
+\[
+    f_X(x) = \frac{1}{\sqrt{2\pi\sigma^2}} \exp\left(-\frac{1}{2}\left(\frac{x - \mu}{\sigma}\right)^2\right).
+\]
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{figs/ch2_gaussian_pdf.png}
+    % \caption{相同均值、不同标准差（$\sigma_2 > \sigma_1$）的高斯概率密度函数}
+\end{figure}
+
+定义误差函数：
+\[
+\mathrm{erf}(x) = \frac{1}{\sqrt{2\pi}} \int_0^x e^{-t^2/2}\,\mathrm{d}t,
+\]
+则区间概率可通过变量替换 $\beta = (x-\mu)/\sigma$ 用误差函数表示：
+\[
+    P[a < X \le b] = \mathrm{erf}\!\left(\frac{b-\mu}{\sigma}\right) - \mathrm{erf}\!\left(\frac{a-\mu}{\sigma}\right).
+\]
+对标准高斯随机变量 $X \sim \mathcal{N}(0, 1)$ 且 $x \ge 0$，由对称性可得：
+\begin{itemize}
+    \item $P[X \le x] = \tfrac{1}{2} + \mathrm{erf}(x)$；
+    \item $P[X > -x] = \tfrac{1}{2} + \mathrm{erf}(x)$；
+    \item $P[X > x] = \tfrac{1}{2} - \mathrm{erf}(x)$；
+    \item $P[-x < X \le x] = 2\,\mathrm{erf}(x)$；
+    \item $P[|X| > x] = 1 - 2\,\mathrm{erf}(x)$。
+\end{itemize}
+
+\textbf{其他常见连续分布}
+
+\begin{table}[H]
+    \centering
+    \begin{tabularx}{\linewidth}{l l X}
+        \toprule
+        \textbf{分布名称} & \textbf{参数条件} & \textbf{概率密度函数 $f_X(x)$} \\
+        \midrule
+        瑞利 (Rayleigh) & $\sigma > 0$ & $\dfrac{x}{\sigma^2} e^{-x^2/(2\sigma^2)} u(x)$ \\[6pt]
+        指数 (Exponential) & $\mu > 0$ & $\dfrac{1}{\mu} e^{-x/\mu} u(x)$ \\[6pt]
+        均匀 (Uniform) & $b > a$ & $\dfrac{1}{b-a}$ ($a < x < b$)，其余为 $0$ \\[6pt]
+        拉普拉斯 (Laplacian) & $\sigma > 0$ & $\dfrac{1}{\sqrt{2}\sigma} \exp(-\sqrt{2}|x|/\sigma)$ \\[6pt]
+        卡方 (Chi-square) & 自由度 $n$ & $\dfrac{1}{2^{n/2}\Gamma(n/2)} x^{n/2 - 1} e^{-x/2} u(x)$（$n$ 个独立标准高斯平方和） \\[6pt]
+        伽马 (Gamma) & $b > 0, c > 0$ & $\dfrac{c^b}{\Gamma(b)} x^{b-1} e^{-cx} u(x)$ \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\begin{remark}
+伽马分布是多种常见分布的母分布：当 $b = 1$ 时退化为指数分布；当 $b = n/2, c = 1/2$ 时退化为自由度为 $n$ 的卡方分布。当卡方分布的自由度 $n$ 增大时，其形状趋近于正均值的高斯分布。
+\end{remark}
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}{0.52\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{figs/ch2_common_pdfs.png}
+        % \caption{指数、瑞利与均匀分布的 pdf}
+    \end{minipage}\hfill
+    \begin{minipage}{0.46\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{figs/ch2_chisquare_pdf.png}
+        % \caption{$n=2, 4, 10$ 时的卡方分布 pdf}
+    \end{minipage}
+\end{figure}
+
+\subsection{离散型与混合型随机变量的 pdf}
+
+离散型随机变量的分布函数为阶梯形，其概率质量函数 (PMF) 定义为
+\[
+P_X(x) = P[X \le x] - P[X < x].
+\]
+借助单位阶跃函数 $u(x)$ 与狄拉克冲激函数 $\delta(x) = \mathrm{d}u(x)/\mathrm{d}x$，可将离散型随机变量的 CDF 与广义 pdf 统一写为
+\[
+    F_X(x) = \sum_{i=-\infty}^{\infty} P_X(x_i) u(x - x_i), \qquad
+    f_X(x) = \sum_{i=-\infty}^{\infty} P_X(x_i) \delta(x - x_i).
+\]
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{figs/ch2_discrete_pdf.png}
+    % \caption{离散型随机变量的 CDF 与冲激形式 pdf}
+\end{figure}
+
+\begin{example}[混合型随机变量]
+如图所示，在 $[0, 10]$ 上连续部分密度为常数 $K$，且在 $x=5$ 和 $x=10$ 处各有权重 $0.25$ 的冲激。
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{figs/ch2_mixed_rv.png}
+    % \caption{混合型随机变量的 pdf 与 CDF 示例}
+\end{figure}
+由归一化条件 $\int_{-\infty}^{\infty} f_X(\xi)\,\mathrm{d}\xi = 10K + 0.25 + 0.25 = 1$ 得 $K = 0.05$。进而：
+\begin{gather*}
+    P[X \le 5] = \int_0^{5^+} \bigl[0.05 + 0.25\delta(\xi - 5)\bigr]\,\mathrm{d}\xi = 0.5, \\
+    P[5 \le X < 10] = \int_{5^-}^{10^-} \bigl[0.05 + 0.25\delta(\xi - 5)\bigr]\,\mathrm{d}\xi = 0.5.
+\end{gather*}
+\end{example}
+
+\subsection{联合分布与联合密度}
+
+\begin{definition}[联合分布函数与联合密度函数]
+两个随机变量 $X, Y$ 的联合分布函数与联合概率密度函数分别定义为
+\[
+    F_{XY}(x, y) = P[X \le x, Y \le y], \qquad
+    f_{XY}(x, y) = \frac{\partial^2 F_{XY}(x, y)}{\partial x\,\partial y}.
+\]
+\end{definition}
+
+\begin{property}[联合分布与联合密度的性质]\;
+\begin{itemize}
+    \item $F_{XY}(\infty, \infty) = 1$，$F_{XY}(-\infty, y) = F_{XY}(x, -\infty) = 0$；
+    \item 边缘分布：$F_{XY}(x, \infty) = F_X(x)$，$F_{XY}(\infty, y) = F_Y(y)$；
+    \item 边缘密度：$f_X(x) = \int_{-\infty}^{\infty} f_{XY}(x, y)\,\mathrm{d}y$，$f_Y(y) = \int_{-\infty}^{\infty} f_{XY}(x, y)\,\mathrm{d}x$；
+    \item 矩形区域：$P[x_1 \!<\! X \!\le\! x_2, y_1 \!<\! Y \!\le\! y_2] \!=\! F_{XY}(x_2, y_2) \!-\! F_{XY}(x_2, y_1) \!-\! F_{XY}(x_1, y_2) \!+\! F_{XY}(x_1, y_1)$；
+    \item 一般区域：$P[(X, Y) \in \mathfrak{A}] = \iint_{\mathfrak{A}} f_{XY}(x, y)\,\mathrm{d}x\,\mathrm{d}y$。
+\end{itemize}
+\end{property}
+
+\begin{example}
+设联合密度 $f_{XY}(x, y) = \frac{1}{2\pi} e^{-(x^2+y^2)/2}$：
+\begin{itemize}
+    \item 落入以原点为中心的 $2 \times 2$ 正方形的概率：$\bigl[2\,\mathrm{erf}(1)\bigr]^2 \approx 0.465$；
+    \item 落入单位圆的概率：换用极坐标 $x = r\cos\theta, y = r\sin\theta$，$\mathrm{d}x\,\mathrm{d}y = r\,\mathrm{d}r\,\mathrm{d}\theta$，得 $\frac{1}{2\pi} \int_0^{2\pi} \int_0^1 r e^{-r^2/2}\,\mathrm{d}r\,\mathrm{d}\theta = 1 - e^{-1/2} \approx 0.393$。
+\end{itemize}
+\end{example}
+
+\textbf{二维联合高斯分布}
+
+零均值、同方差 $\sigma^2$、相关系数为 $\rho \in [-1, 1]$ 的二维高斯密度为
+\[
+    f_{XY}(x, y) = \frac{1}{2\pi\sigma^2\sqrt{1 - \rho^2}} \exp\!\left(-\frac{x^2 + y^2 - 2\rho x y}{2\sigma^2(1 - \rho^2)}\right).
+\]
+$\rho$ 决定了联合密度的倾斜程度；相关性越强，$(X, Y)$ 落入单位圆内的概率越高。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\linewidth]{figs/ch2_2d_gaussian.png}
+    % \caption{二维相关高斯 pdf 曲面及 $(X, Y)$ 落入单位圆内的概率随相关系数 $\rho$ 的变化}
+\end{figure}
+
+\subsection{条件分布与条件密度}
+
+\begin{definition}[条件分布与密度]
+给定 $P[B] \ne 0$ 的事件 $B$，条件分布函数与条件密度函数定义为
+\[
+    F_X(x \vert B) \triangleq \frac{P[X \le x, B]}{P[B]}, \qquad
+    f_X(x \vert B) = \frac{\mathrm{d} F_X(x \vert B)}{\mathrm{d}x}.
+\]
+\end{definition}
+
+若 $\{A_i\}_{i=1}^n$ 为互斥完备事件组，则有全概率形式：
+\[
+    F_X(x) = \sum_{i=1}^{n} F_X(x \vert A_i) P[A_i].
+\]
+当条件变量为连续随机变量 $X$ 时，对任意事件 $B$ 有
+\[
+    P[B] = \int_{-\infty}^{\infty} P[B \vert X = x]\, f_X(x)\,\mathrm{d}x.
+\]
+
+\begin{example}[芯片失效概率]
+工厂每生产 5 片良品（GC）伴随 1 片次品（DC），失效时间（月）满足 $F_X(x \vert \mathrm{DC}) = (1 - e^{-x/2})u(x)$，$F_X(x \vert \mathrm{GC}) = (1 - e^{-x/10})u(x)$。则单片芯片在 6 个月前失效的概率为
+\[
+    F_X(6) = \frac{1}{6}(1 - e^{-3}) + \frac{5}{6}(1 - e^{-0.6}) \approx 0.534.
+\]
+\end{example}
+
+\begin{example}[多源开关信号判决]
+如图所示，每次仅闭合一个开关，且 $P[A] = 2P[B] = 4P[C]$，即 $P[A] = 4/7, P[B] = 2/7, P[C] = 1/7$。
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\linewidth]{figs/ch2_switch_example.png}
+    % \caption{三路高斯信号源开关模型}
+\end{figure}
+\begin{itemize}
+    \item $P[X \le -1] = \frac{1}{2}\cdot\frac{4}{7} + \bigl(\frac{1}{2} - \mathrm{erf}(1)\bigr)\cdot\frac{2}{7} + \bigl(\frac{1}{2} - \mathrm{erf}(1)\bigr)\cdot\frac{1}{7} \approx 0.354$；
+    \item 已知 $\{X > -1\}$ 时，由贝叶斯公式得 $P[A \vert X>-1] \approx 0.44$，$P[B \vert X>-1] \approx 0.372$，$P[C \vert X>-1] \approx 0.186$，故最可能来自信号源 $A$。
+\end{itemize}
+\end{example}
+
+\begin{example}[随机参数的泊松分布]
+若泊松分布 $P[Y=k \vert X=x] = e^{-x} x^k / k!$（$k \ge 0$）中的均值参数本身为服从指数分布 $f_X(x) = \mu^{-1} e^{-x/\mu} u(x)$ 的随机变量，则边缘分布不再是泊松分布：
+\[
+    P_Y(k) = \int_0^{\infty} e^{-x} \frac{x^k}{k!} \frac{1}{\mu} e^{-x/\mu}\,\mathrm{d}x = \frac{\mu^k}{(1 + \mu)^{k+1}}.
+\]
+\end{example}
+
+对两个连续随机变量 $X, Y$，条件密度满足贝叶斯关系：
+\[
+    f_{Y \vert X}(y \vert x) = \frac{f_{XY}(x, y)}{f_X(x)} = \frac{f_{X \vert Y}(x \vert y) f_Y(y)}{f_X(x)}.
+\]
+
+\begin{example}[二维高斯的条件密度]
+对零均值、$\sigma = 1$ 的二维联合高斯分布，边缘密度为标准高斯，条件密度为
+\[
+    f_{Y \vert X}(y \vert x) = \frac{1}{\sqrt{2\pi(1 - \rho^2)}} \exp\!\left(-\frac{(y - \rho x)^2}{2(1 - \rho^2)}\right),
+\]
+即 $Y \vert (X=x) \sim \mathcal{N}(\rho x, 1 - \rho^2)$。观测 $x$ 后，均值发生偏移且方差减小。
+\end{example}
+
+\begin{note}
+联合高斯分布的重要性质：其边缘密度与条件密度均仍为高斯分布。
+\end{note}
+
+\subsection{随机变量的独立性}
+
+\begin{definition}[独立随机变量]
+两个随机变量 $X$ 与 $Y$ 相互独立，当且仅当对任意 $x, y$，事件 $\{X \le x\}$ 与 $\{Y \le y\}$ 独立，等价于：
+\[
+    F_{XY}(x, y) = F_X(x) F_Y(y) \iff f_{XY}(x, y) = f_X(x) f_Y(y).
+\]
+\end{definition}
+
+独立时条件分布退化为边缘分布：$F_X(x \vert Y \le y) = F_X(x)$，$f_X(x \vert Y \le y) = f_X(x)$。若两随机变量不独立，则联合 pdf 无法分解为边缘 pdf 的乘积（例如 $\rho \ne 0$ 时的二维高斯分布）。
